@@ -1,7 +1,7 @@
 // The shape of a graded verdict. Shared by the /api/review route (which forces
 // the model to emit exactly this via a tool call) and the UI that renders it.
 
-import type Anthropic from "@anthropic-ai/sdk";
+import type { ToolSpec } from "./llm/types";
 
 export type DimensionScore = {
   key: string;
@@ -21,7 +21,7 @@ export type Verdict = {
 };
 
 // JSON Schema for the forced tool call. Kept in sync with Verdict above.
-export const VERDICT_TOOL: Anthropic.Tool = {
+export const VERDICT_TOOL: ToolSpec = {
   name: "submit_verdict",
   description:
     "Submit the final graded verdict for the candidate's system design.",

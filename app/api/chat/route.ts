@@ -1,4 +1,4 @@
-import { anthropic, hasAnthropicKey, MODELS } from "@/lib/anthropic";
+import { getProvider, llmConfigured, MODELS } from "@/lib/llm";
 import { serializeGraph, type Graph } from "@/lib/graph";
 import { buildInterviewerSystem } from "@/lib/prompts";
 import { getProblem } from "@/lib/problems";
@@ -14,7 +14,7 @@ type ChatBody = {
 };
 
 export async function POST(req: Request) {
-  if (!hasAnthropicKey()) {
+  if (!llmConfigured()) {
     return Response.json(
       { error: "The interviewer isn't configured yet (missing API key)." },
       { status: 503 },
@@ -49,30 +49,18 @@ export async function POST(req: Request) {
     lastUser.content = `${lastUser.content}\n\n[Current diagram]\n${diagram}`;
   }
 
-  const stream = anthropic.messages.stream({
-    model: MODELS.chat,
-    max_tokens: 700,
-    system: [
-      {
-        type: "text",
-        text: buildInterviewerSystem(problem),
-        cache_control: { type: "ephemeral" },
-      },
-    ],
-    messages,
-  });
-
   const encoder = new TextEncoder();
   const readable = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        for await (const event of stream) {
-          if (
-            event.type === "content_block_delta" &&
-            event.delta.type === "text_delta"
-          ) {
-            controller.enqueue(encoder.encode(event.delta.text));
-          }
+        const chunks = getProvider().chat({
+          model: MODELS.chat,
+          system: buildInterviewerSystem(problem),
+          messages,
+          maxTokens: 700,
+        });
+        for await (const text of chunks) {
+          controller.enqueue(encoder.encode(text));
         }
       } catch {
         controller.enqueue(

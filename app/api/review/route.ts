@@ -1,4 +1,4 @@
-import { anthropic, hasAnthropicKey, MODELS } from "@/lib/anthropic";
+import { getProvider, llmConfigured, MODELS } from "@/lib/llm";
 import { serializeGraph, type Graph } from "@/lib/graph";
 import { buildReviewSystem } from "@/lib/prompts";
 import { getProblem } from "@/lib/problems";
@@ -15,7 +15,7 @@ type ReviewBody = {
 };
 
 export async function POST(req: Request) {
-  if (!hasAnthropicKey()) {
+  if (!llmConfigured()) {
     return Response.json(
       { error: "Grading isn't configured yet (missing API key)." },
       { status: 503 },
@@ -48,34 +48,18 @@ export async function POST(req: Request) {
     `INTERVIEW TRANSCRIPT:`,
     transcript || "(no conversation — grade on the diagram alone)",
     ``,
-    `Grade this now. Call submit_verdict with one dimension entry per rubric dimension, in rubric order.`,
+    `Grade this now. Produce one dimension entry per rubric dimension, in rubric order.`,
   ].join("\n");
 
   try {
-    const res = await anthropic.messages.create({
+    const verdict = await getProvider().structured<Verdict>({
       model: MODELS.review,
-      max_tokens: 1500,
-      system: [
-        {
-          type: "text",
-          text: buildReviewSystem(problem),
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      tools: [VERDICT_TOOL],
-      tool_choice: { type: "tool", name: VERDICT_TOOL.name },
-      messages: [{ role: "user", content: submission }],
+      system: buildReviewSystem(problem),
+      prompt: submission,
+      tool: VERDICT_TOOL,
+      maxTokens: 1500,
     });
-
-    const toolUse = res.content.find((b) => b.type === "tool_use");
-    if (!toolUse || toolUse.type !== "tool_use") {
-      return Response.json(
-        { error: "Grading failed to produce a verdict." },
-        { status: 502 },
-      );
-    }
-
-    return Response.json({ verdict: toolUse.input as Verdict });
+    return Response.json({ verdict });
   } catch {
     return Response.json(
       { error: "Grading hit an error. Try again." },
