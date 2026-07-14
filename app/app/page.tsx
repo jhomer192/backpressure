@@ -1,13 +1,25 @@
 "use client";
 
+import { useCallback, useRef } from "react";
 import Link from "next/link";
 import DesignCanvas from "@/components/DesignCanvas";
+import InterviewerPanel from "@/components/InterviewerPanel";
 import Palette from "@/components/Palette";
 import ProblemPanel from "@/components/ProblemPanel";
+import type { Graph } from "@/lib/graph";
 import { PROBLEMS } from "@/lib/problems";
 
 export default function AppPage() {
   const problem = PROBLEMS[0];
+
+  // The canvas reports its latest diagram here. We hold it in a ref so canvas
+  // edits don't re-render the whole page — the interviewer reads it on demand
+  // when the user sends a message or submits for grading.
+  const graphRef = useRef<Graph>({ nodes: [], edges: [] });
+  const onGraphChange = useCallback((g: Graph) => {
+    graphRef.current = g;
+  }, []);
+  const getGraph = useCallback(() => graphRef.current, []);
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-neutral-950 text-neutral-100">
@@ -24,21 +36,12 @@ export default function AppPage() {
 
       {/* Center: canvas */}
       <main className="h-full flex-1">
-        <DesignCanvas />
+        <DesignCanvas onGraphChange={onGraphChange} />
       </main>
 
-      {/* Right: interview panel (wired up in P2) */}
+      {/* Right: interviewer */}
       <aside className="hidden w-96 shrink-0 flex-col border-l border-neutral-800 lg:flex">
-        <div className="border-b border-neutral-800 px-4 py-3">
-          <p className="text-sm font-semibold">Interviewer</p>
-          <p className="text-xs text-neutral-500">
-            Chat critique + scored verdict
-          </p>
-        </div>
-        <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-neutral-600">
-          The AI interviewer plugs in here next — it&apos;ll read your diagram,
-          question your choices, and grade the design.
-        </div>
+        <InterviewerPanel problemId={problem.id} getGraph={getGraph} />
       </aside>
     </div>
   );

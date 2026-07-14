@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -19,6 +19,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import ComponentNode, { type ComponentNodeData } from "./ComponentNode";
+import type { Graph } from "@/lib/graph";
 
 const nodeTypes: NodeTypes = { component: ComponentNode };
 
@@ -27,10 +28,26 @@ const DND_MIME = "application/backpressure-component";
 let idCounter = 1;
 const nextId = () => `n${idCounter++}`;
 
-function Flow() {
+type FlowProps = { onGraphChange?: (graph: Graph) => void };
+
+function Flow({ onGraphChange }: FlowProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const { screenToFlowPosition } = useReactFlow();
+
+  // Report the current diagram (node labels + connections) up to the page so
+  // the interviewer panel can send it to the LLM. Labels are the whole signal
+  // in the Lucidchart-style canvas, so that's all we surface.
+  useEffect(() => {
+    if (!onGraphChange) return;
+    onGraphChange({
+      nodes: nodes.map((n) => ({
+        id: n.id,
+        label: String((n.data as ComponentNodeData)?.label ?? ""),
+      })),
+      edges: edges.map((e) => ({ source: e.source, target: e.target })),
+    });
+  }, [nodes, edges, onGraphChange]);
 
   const onConnect: OnConnect = useCallback(
     (connection) =>
@@ -98,10 +115,10 @@ function Flow() {
 
 export const DND_COMPONENT_MIME = DND_MIME;
 
-export default function DesignCanvas() {
+export default function DesignCanvas({ onGraphChange }: FlowProps) {
   return (
     <ReactFlowProvider>
-      <Flow />
+      <Flow onGraphChange={onGraphChange} />
     </ReactFlowProvider>
   );
 }
