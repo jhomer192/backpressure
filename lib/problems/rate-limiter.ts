@@ -35,7 +35,7 @@ export const rateLimiter: Problem = {
       title: "Hot-path latency",
       weight: 25,
       criteria:
-        "Treats the check as blocking 100% of traffic and reasons about the cost of a network round-trip per request. Proposes something concrete — local/in-memory allowance with periodic reconciliation, batched or async sync, co-located cache — and states the accuracy trade-off it buys. Does not silently assume a central Redis call is free at 1M req/s.",
+        "Treats the check as blocking 100% of traffic and reasons about what a per-request round-trip to shared state actually costs at this volume. Proposes something concrete — a local allowance reconciled periodically, batched or async sync, co-located state — and names the accuracy trade-off it buys. Any mechanism counts; what must not happen is silently assuming a call to a central store is free at 1M req/s.",
     },
     {
       key: "failure-tradeoffs",

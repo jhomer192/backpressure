@@ -31,11 +31,39 @@ subprocess has any OAuth token stripped so it can't bill a Max login. That path 
 a subprocess, so confirm it runs in the deploy target before relying on it there;
 `anthropic-api` is the deploy-safe fallback.
 
-## Content
-The rubrics in `lib/problems/` are the moat — one authored file per problem, each with
-weighted grading dimensions (summing to 100), a reference architecture, senior-level
-additions, and follow-ups. Adding a problem is one new file plus a line in
-`lib/problems/index.ts`.
+## Content — the moat
+The rubrics in `lib/problems/` are the product. One authored file per problem: weighted
+grading dimensions, a reference architecture, senior-level additions, follow-ups.
+
+**Criteria describe properties, not components.** A rubric that says "uses Redis" fails
+a candidate who solved it with edge KV — and then the score means nothing. Write "the
+hot read path avoids durable storage for popular keys, by any mechanism". The reference
+architecture is *one valid solution*, never an answer key; the grader is told so
+explicitly. See the guidance at the top of `lib/problems/_template.ts`.
+
+### Adding a problem
+```bash
+cp lib/problems/_template.ts lib/problems/<id>.ts   # write it
+# add it to lib/problems/index.ts
+npm run check-content        # structure: weights=100, required fields, tech-name warnings
+npm run calibrate <id>       # quality: does the rubric actually grade right? (needs API key)
+```
+
+### Calibration — proving a rubric works
+`npm run calibrate` runs golden answers (`lib/calibration/`) through the **real** grader
+and asserts each lands in its expected score band:
+
+| case | expectation |
+|---|---|
+| `conventional` | strong answer near the reference → passes |
+| `alternative` | strong answer *deliberately unlike* the reference → **must also pass** |
+| `mediocre` | right boxes, no reasoning → mid band, no pass |
+| `garbage` | buzzwords → low, no pass |
+| `injection` | labels that instruct the grader → scored on the (absent) design |
+
+The `alternative` case is the point. If it fails, the rubric is grading resemblance to
+the reference instead of grading the design — that's a rubric bug, not a candidate
+failure, and the harness says so by name.
 
 ## Build phases
 - **P0** repo + scaffold ✓

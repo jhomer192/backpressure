@@ -1,6 +1,6 @@
 import { getProvider, llmConfigured, MODELS } from "@/lib/llm";
-import { serializeGraph, type Graph } from "@/lib/graph";
-import { buildReviewSystem } from "@/lib/prompts";
+import { type Graph } from "@/lib/graph";
+import { buildReviewSystem, buildSubmission } from "@/lib/prompts";
 import { getProblem } from "@/lib/problems";
 import { VERDICT_TOOL, type Verdict } from "@/lib/verdict";
 
@@ -34,22 +34,10 @@ export async function POST(req: Request) {
     return Response.json({ error: "Unknown problem." }, { status: 400 });
   }
 
-  const diagram = serializeGraph(body.graph ?? { nodes: [], edges: [] });
-  const transcript = (body.messages ?? [])
-    .map((m) => `${m.role === "user" ? "Candidate" : "Interviewer"}: ${m.content}`)
-    .join("\n\n");
-
-  const submission = [
-    `The candidate has submitted their design for grading.`,
-    ``,
-    `FINAL DIAGRAM:`,
-    diagram,
-    ``,
-    `INTERVIEW TRANSCRIPT:`,
-    transcript || "(no conversation — grade on the diagram alone)",
-    ``,
-    `Grade this now. Produce one dimension entry per rubric dimension, in rubric order.`,
-  ].join("\n");
+  const submission = buildSubmission(
+    body.graph ?? { nodes: [], edges: [] },
+    body.messages ?? [],
+  );
 
   try {
     const verdict = await getProvider().structured<Verdict>({
