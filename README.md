@@ -71,15 +71,12 @@ The `alternative` case is the point. If it fails, the rubric is grading resembla
 the reference instead of grading the design — that's a rubric bug, not a candidate
 failure, and the harness says so by name.
 
-## Build phases
-- **P0** repo + scaffold ✓
-- **P1** canvas MVP (draw architecture) ✓
-- **P2** LLM critique + scored verdict ✓
-- **P3** auth + hard paywall (Supabase + Stripe) ← blocked on keys
-- **P4** content + polish — 4 problems, picker, landing/pricing ✓; saving attempts
-  needs Supabase
-- **P5** deploy (Vercel + Stripe)
+## Status
+Free and open source, made for the love of the game — no paywall, no accounts. The
+canvas → interviewer → scored-verdict loop is built and verified end-to-end. The
+problem library is expanding toward ~50 popular problems (see `docs/PROBLEMS.md`).
 
 ## Cost model
-Rubric is prompt-cached; chat runs on Haiku, the verdict on Sonnet → ~$0.10–0.15 per
-full practice session, single-digit % of a subscription.
+It's free to run — it uses your own Claude. Under the hood the rubric is prompt-cached,
+chat runs on Haiku, and the verdict on Sonnet, so a full practice session is a few
+cents of your existing Claude usage.

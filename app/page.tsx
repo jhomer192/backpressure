@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { PROBLEMS } from "@/lib/problems";
-import { PRICE_LABEL } from "@/lib/pricing";
 
 const STEPS = [
   {
@@ -25,12 +24,12 @@ export default function Home() {
           Back<span className="text-sky-400">pressure</span>
         </span>
         <nav className="flex items-center gap-5 text-sm">
-          <Link
-            href="/pricing"
+          <a
+            href="https://github.com/jhomer192/backpressure"
             className="text-neutral-400 transition-colors hover:text-neutral-100"
           >
-            Pricing
-          </Link>
+            GitHub
+          </a>
           <Link
             href="/app"
             className="rounded-md bg-sky-500 px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-sky-400"
@@ -43,7 +42,7 @@ export default function Home() {
       {/* Hero */}
       <section className="mx-auto max-w-3xl px-6 pt-16 pb-20 text-center sm:pt-24">
         <p className="mb-5 inline-block rounded-full border border-neutral-800 px-3 py-1 text-xs text-neutral-400">
-          System design interview practice
+          System design interview practice · bring your own Claude
         </p>
         <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
           Find out you&apos;d fail{" "}
@@ -60,15 +59,15 @@ export default function Home() {
           >
             Start a mock interview
           </Link>
-          <Link
-            href="/pricing"
+          <a
+            href="https://github.com/jhomer192/backpressure"
             className="rounded-lg border border-neutral-700 px-5 py-2.5 text-sm font-semibold text-neutral-300 transition-colors hover:border-neutral-500 hover:text-neutral-100"
           >
-            See pricing
-          </Link>
+            Clone it on GitHub
+          </a>
         </div>
         <p className="mt-4 text-xs text-neutral-600">
-          {PRICE_LABEL} · cancel anytime
+          Free and open source · runs on your own Claude, no key required
         </p>
       </section>
 
@@ -110,8 +109,8 @@ export default function Home() {
       <section className="mx-auto max-w-3xl px-6 py-16">
         <h2 className="text-lg font-semibold">The problem set</h2>
         <p className="mt-1.5 text-sm text-neutral-400">
-          Each one tests a different muscle — not four variations on
-          &ldquo;cache it and shard it.&rdquo;
+          {PROBLEMS.length} problems and counting — each one tests a different muscle,
+          not variations on &ldquo;cache it and shard it.&rdquo;
         </p>
         <ul className="mt-6 divide-y divide-neutral-800 border-y border-neutral-800">
           {PROBLEMS.map((problem) => (
@@ -140,7 +139,7 @@ export default function Home() {
           Start a mock interview
         </Link>
         <p className="mt-8 text-xs text-neutral-700">
-          Backpressure · {PRICE_LABEL}
+          Backpressure · made for the love of the game
         </p>
       </footer>
     </div>
