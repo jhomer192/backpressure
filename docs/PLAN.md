@@ -3,7 +3,11 @@
 > **Updates since this plan was written** (kept for the reasoning; a few decisions moved on):
 > - **Canvas is Lucidchart-style with NO preset blocks.** Users type/name every component themselves; the node labels are the whole signal the LLM sees. The palette is a blank node + user-defined reusable blocks.
 > - **LLM backend is the Claude Agent SDK by default**, behind a swappable `LlmProvider` interface (`lib/llm/`). Flip to the raw Messages API with `LLM_BACKEND=anthropic-api`. Both bill the pay-as-you-go `ANTHROPIC_API_KEY`; the Agent SDK subprocess has any OAuth token stripped so it can't bill a Max login.
-> - **Status:** P0–P2 built, verified, and pushed. P3 (auth + paywall) is next and needs Supabase + Stripe keys.
+> - **Price is $50/mo**, not the $20/mo written below (Jack's call, 2026-07-15). The cost math
+>   only gets better: ~$0.10–0.15/session against a $50 sub. Price copy lives in `lib/pricing.ts`.
+> - **Status:** P0–P2 built, verified, and pushed. P4 content done: 4 authored problems, the
+>   problem picker at `/app`, and the landing + pricing pages. P3 (auth + paywall) is next and
+>   needs Supabase + Stripe keys.
 
 ## Context
 Jack wants a **paid-from-day-one** web app for practicing **system design interviews**: you

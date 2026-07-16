@@ -8,8 +8,8 @@ import { createAnthropicApiProvider } from "./anthropic-api";
 
 export type { LlmProvider, LlmMessage, ToolSpec } from "./types";
 
-// Model tiering keeps cost to single-digit % of a $20 sub: cheap Haiku for the
-// many chat turns, Sonnet for the one graded verdict.
+// Model tiering keeps cost to a low single-digit % of a subscription: cheap
+// Haiku for the many chat turns, Sonnet for the one graded verdict.
 export const MODELS = {
   chat: "claude-haiku-4-5-20251001",
   review: "claude-sonnet-5",

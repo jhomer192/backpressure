@@ -1,27 +1,148 @@
 import Link from "next/link";
+import { PROBLEMS } from "@/lib/problems";
+import { PRICE_LABEL } from "@/lib/pricing";
+
+const STEPS = [
+  {
+    title: "Draw it",
+    body: "A blank canvas, like a real whiteboard. No drag-and-drop cheat sheet of components — you name every box yourself, because that's what the interviewer is actually judging.",
+  },
+  {
+    title: "Defend it",
+    body: "The interviewer reads your diagram and pushes on the weakest part of it. One question at a time, by component name. It won't hand you the answer.",
+  },
+  {
+    title: "Find out",
+    body: "Submit and get a scored verdict against an authored rubric: per-dimension scores, the gaps, and the blunt one — would this pass?",
+  },
+];
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-neutral-950 px-6 text-center text-neutral-100">
-      <p className="mb-4 rounded-full border border-neutral-800 px-3 py-1 text-xs text-neutral-400">
-        System design interview practice
-      </p>
-      <h1 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
-        Back<span className="text-sky-400">pressure</span>
-      </h1>
-      <p className="mt-4 max-w-xl text-lg text-neutral-400">
-        Draw your architecture, get grilled by an AI interviewer, and find out if
-        you&apos;d pass — before a real one tells you.
-      </p>
-      <Link
-        href="/app"
-        className="mt-8 rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-400"
-      >
-        Open the canvas
-      </Link>
-      <p className="mt-3 text-xs text-neutral-600">
-        MVP — paywall &amp; accounts land in a later phase.
-      </p>
-    </main>
+    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
+        <span className="text-sm font-bold tracking-tight">
+          Back<span className="text-sky-400">pressure</span>
+        </span>
+        <nav className="flex items-center gap-5 text-sm">
+          <Link
+            href="/pricing"
+            className="text-neutral-400 transition-colors hover:text-neutral-100"
+          >
+            Pricing
+          </Link>
+          <Link
+            href="/app"
+            className="rounded-md bg-sky-500 px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-sky-400"
+          >
+            Start a mock
+          </Link>
+        </nav>
+      </header>
+
+      {/* Hero */}
+      <section className="mx-auto max-w-3xl px-6 pt-16 pb-20 text-center sm:pt-24">
+        <p className="mb-5 inline-block rounded-full border border-neutral-800 px-3 py-1 text-xs text-neutral-400">
+          System design interview practice
+        </p>
+        <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+          Find out you&apos;d fail{" "}
+          <span className="text-sky-400">before the real interview does</span>
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-pretty text-neutral-400">
+          Draw your architecture, get grilled on it by an interviewer that actually
+          read your diagram, and get a scored verdict against a real senior bar.
+        </p>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            href="/app"
+            className="rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-400"
+          >
+            Start a mock interview
+          </Link>
+          <Link
+            href="/pricing"
+            className="rounded-lg border border-neutral-700 px-5 py-2.5 text-sm font-semibold text-neutral-300 transition-colors hover:border-neutral-500 hover:text-neutral-100"
+          >
+            See pricing
+          </Link>
+        </div>
+        <p className="mt-4 text-xs text-neutral-600">
+          {PRICE_LABEL} · cancel anytime
+        </p>
+      </section>
+
+      {/* How it works */}
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <div className="grid gap-8 sm:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <div key={step.title}>
+              <span className="flex size-7 items-center justify-center rounded-full border border-sky-500/40 text-xs font-medium text-sky-400">
+                {i + 1}
+              </span>
+              <h2 className="mt-3 text-base font-semibold">{step.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
+                {step.body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Why it's not just ChatGPT */}
+      <section className="mx-auto max-w-3xl px-6 py-16">
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-6 sm:p-8">
+          <h2 className="text-lg font-semibold">
+            &ldquo;Why not just ask ChatGPT to interview me?&rdquo;
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+            Because it grades you against nothing. It will tell you a load balancer and
+            a cache is a great answer. Every problem here ships with an authored rubric
+            — weighted dimensions, a reference architecture, what a senior would add on
+            top of a passing answer, and the follow-ups a real interviewer asks when
+            they smell hand-waving. The score means something because someone decided
+            what it should mean.
+          </p>
+        </div>
+      </section>
+
+      {/* Problems */}
+      <section className="mx-auto max-w-3xl px-6 py-16">
+        <h2 className="text-lg font-semibold">The problem set</h2>
+        <p className="mt-1.5 text-sm text-neutral-400">
+          Each one tests a different muscle — not four variations on
+          &ldquo;cache it and shard it.&rdquo;
+        </p>
+        <ul className="mt-6 divide-y divide-neutral-800 border-y border-neutral-800">
+          {PROBLEMS.map((problem) => (
+            <li key={problem.id}>
+              <Link
+                href={`/app/${problem.id}`}
+                className="group flex items-baseline gap-4 py-3.5 transition-colors hover:bg-neutral-900/50"
+              >
+                <span className="text-sm font-medium text-neutral-200 group-hover:text-sky-400">
+                  {problem.title}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-xs text-neutral-500">
+                  {problem.blurb}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <footer className="mx-auto max-w-5xl px-6 py-12 text-center">
+        <Link
+          href="/app"
+          className="rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-400"
+        >
+          Start a mock interview
+        </Link>
+        <p className="mt-8 text-xs text-neutral-700">
+          Backpressure · {PRICE_LABEL}
+        </p>
+      </footer>
+    </div>
   );
 }
