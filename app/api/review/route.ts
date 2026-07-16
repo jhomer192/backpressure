@@ -1,4 +1,4 @@
-import { getProvider, llmConfigured, MODELS } from "@/lib/llm";
+import { getProvider, llmConfigured, notConfiguredMessage, MODELS } from "@/lib/llm";
 import { type Graph } from "@/lib/graph";
 import { buildReviewSystem, buildSubmission } from "@/lib/prompts";
 import { getProblem } from "@/lib/problems";
@@ -16,10 +16,7 @@ type ReviewBody = {
 
 export async function POST(req: Request) {
   if (!llmConfigured()) {
-    return Response.json(
-      { error: "Grading isn't configured yet (missing API key)." },
-      { status: 503 },
-    );
+    return Response.json({ error: notConfiguredMessage() }, { status: 503 });
   }
 
   let body: ReviewBody;

@@ -1,35 +1,41 @@
 # Backpressure
 
-A paid system-design mock-interview tool. Draw your architecture on a canvas, get
-critiqued by an AI interviewer tied to specific components, and receive a scored
-verdict — *"would I pass?"* — before a real interviewer tells you.
+Practice system design interviews on your own machine. Draw your architecture on a
+blank canvas, get grilled on it by an interviewer that actually read your diagram,
+and get a scored verdict — *"would I pass?"* — before a real interviewer tells you.
 
-> Working name. The moat is the per-problem **rubric content** + the scored verdict,
-> not the model. Full build plan: [`docs/PLAN.md`](docs/PLAN.md).
+**Bring your own Claude.** It runs against your existing Claude Code login, on your
+laptop. Your token never leaves your machine, and there's no account to make.
 
-## Stack
-- **Next.js 16 (App Router) + TypeScript + Tailwind 4**
-- **@xyflow/react** — the architecture canvas
-- **Supabase** — auth + Postgres (users, entitlements, saved attempts)
-- **Stripe** — subscription checkout + webhook + customer portal
-- **Anthropic API** — Haiku 4.5 for chat critique, Sonnet 5 for the graded verdict (server-side only)
+## Run it
 
-## Local dev
 ```bash
-cp .env.example .env.local   # fill in keys
-npm run dev                  # http://localhost:3000
+claude login          # once, if you haven't already
+npm install
+npm run dev           # http://localhost:3000
 ```
-Pick a problem at `/app`; each workspace is `/app/<problem-id>`. Without an
-`ANTHROPIC_API_KEY` the canvas still runs — the interviewer returns a 503 "not
-configured" message instead of streaming.
 
-## LLM backend
-The app talks to one `LlmProvider` interface (`lib/llm/`), so the backend is an env
-switch. Default is the **Claude Agent SDK**; set `LLM_BACKEND=anthropic-api` for the
-raw Messages API. Both bill the pay-as-you-go `ANTHROPIC_API_KEY` — the Agent SDK
-subprocess has any OAuth token stripped so it can't bill a Max login. That path spawns
-a subprocess, so confirm it runs in the deploy target before relying on it there;
-`anthropic-api` is the deploy-safe fallback.
+That's it — no API key, no `.env`, no signup. Pick a problem, draw, argue, submit.
+
+> Prefer to spend a pay-as-you-go key instead of your Claude plan? Set
+> `ANTHROPIC_API_KEY` and it'll use that automatically. See [`.env.example`](.env.example).
+
+## How it decides what to authenticate with
+One `LlmProvider` interface (`lib/llm/`) sits under everything, so both the backend and
+the auth are env switches:
+
+| | |
+|---|---|
+| `LLM_AUTH=claude-code` | your own Claude Code login (**default** when no API key is set) |
+| `LLM_AUTH=api-key` | a pay-as-you-go Console key (**default** when `ANTHROPIC_API_KEY` is set) |
+| `LLM_BACKEND=agent-sdk` | Claude Agent SDK (**default**) — the only backend that can use your login |
+| `LLM_BACKEND=anthropic-api` | raw Messages API — key only |
+
+The Agent SDK spawns a Claude Code subprocess, which is exactly why this works locally
+with no key.
+
+⚠️ **Hosting this for other people?** Use `api-key`. Serving other people's interviews
+through one personal Max/Pro plan is reselling it, and that's on you.
 
 ## Content — the moat
 The rubrics in `lib/problems/` are the product. One authored file per problem: weighted

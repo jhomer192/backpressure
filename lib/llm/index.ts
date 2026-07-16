@@ -24,35 +24,56 @@ export function activeBackend(): LlmBackend {
     : "agent-sdk";
 }
 
-// Dev-only escape hatch: lets `npm run dev` exercise the real interview loop on
-// the local Claude Code login when there's no API key, so the whole product can
-// be tested end-to-end before Console billing exists.
+// How the model call authenticates.
 //
-// DOUBLE-GATED on purpose. It needs the explicit opt-in var AND a non-production
-// build, so a deployed instance cannot serve paying customers off a personal
-// Max plan even if the var leaks into its environment. Production always
-// authenticates with ANTHROPIC_API_KEY. See the billing note in agent-sdk.ts.
-export function devOAuthAllowed(): boolean {
-  return (
-    process.env.NODE_ENV !== "production" &&
-    process.env.LLM_ALLOW_OAUTH_DEV === "1"
-  );
+//   claude-code — the user's own Claude Code login on their own machine. This is
+//                 what "clone it and run it" means: bring your own Claude, the
+//                 token never leaves the laptop, and running Backpressure costs
+//                 its author nothing. It's also exactly what Claude Code's OAuth
+//                 is for, so no plan is being resold.
+//   api-key     — a pay-as-you-go Console key. What a HOSTED instance must use:
+//                 serving other people's interviews off one personal Max plan
+//                 would be reselling it.
+export type LlmAuth = "api-key" | "claude-code";
+
+export function authMode(): LlmAuth {
+  const explicit = process.env.LLM_AUTH;
+  if (explicit === "api-key" || explicit === "claude-code") return explicit;
+  // Zero-config default: a key wins when present (a hosted deploy sets one),
+  // otherwise use the local Claude Code login so a fresh clone just runs.
+  return process.env.ANTHROPIC_API_KEY ? "api-key" : "claude-code";
 }
 
 let cached: LlmProvider | null = null;
 
 export function getProvider(): LlmProvider {
   if (cached) return cached;
-  cached =
-    activeBackend() === "anthropic-api"
-      ? createAnthropicApiProvider()
-      : createAgentSdkProvider({ allowOAuthLogin: devOAuthAllowed() });
+  // The raw Messages API can only authenticate with a key; only the Agent SDK
+  // can use a Claude Code login.
+  if (activeBackend() === "anthropic-api") {
+    cached = createAnthropicApiProvider();
+  } else {
+    cached = createAgentSdkProvider({
+      allowOAuthLogin: authMode() === "claude-code",
+    });
+  }
   return cached;
 }
 
-// Configured = we have a credential the backend can actually use: a
-// pay-as-you-go API key (the only thing production accepts), or the dev-only
-// local login above.
+// Whether we have a usable credential. In claude-code mode we can't know
+// without making a call — if they aren't logged in, the provider throws and the
+// route surfaces it (see notConfiguredMessage).
 export function llmConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY) || devOAuthAllowed();
+  if (authMode() === "claude-code") return activeBackend() === "agent-sdk";
+  return Boolean(process.env.ANTHROPIC_API_KEY);
+}
+
+// What to tell the user when llmConfigured() is false. A self-hoster and a
+// deploy operator have completely different problems, so don't give them the
+// same sentence.
+export function notConfiguredMessage(): string {
+  if (authMode() === "claude-code") {
+    return "The interviewer needs the Claude Agent SDK backend to use your Claude Code login. Unset LLM_BACKEND=anthropic-api, or set ANTHROPIC_API_KEY instead.";
+  }
+  return "The interviewer isn't configured yet — set ANTHROPIC_API_KEY, or run `claude login` and leave ANTHROPIC_API_KEY unset to use your own Claude subscription.";
 }

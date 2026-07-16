@@ -1,4 +1,4 @@
-import { getProvider, llmConfigured, MODELS } from "@/lib/llm";
+import { getProvider, llmConfigured, notConfiguredMessage, MODELS } from "@/lib/llm";
 import { serializeGraph, type Graph } from "@/lib/graph";
 import { buildInterviewerSystem } from "@/lib/prompts";
 import { getProblem } from "@/lib/problems";
@@ -15,10 +15,7 @@ type ChatBody = {
 
 export async function POST(req: Request) {
   if (!llmConfigured()) {
-    return Response.json(
-      { error: "The interviewer isn't configured yet (missing API key)." },
-      { status: 503 },
-    );
+    return Response.json({ error: notConfiguredMessage() }, { status: 503 });
   }
 
   let body: ChatBody;
@@ -62,9 +59,17 @@ export async function POST(req: Request) {
         for await (const text of chunks) {
           controller.enqueue(encoder.encode(text));
         }
-      } catch {
+      } catch (e) {
+        // The likeliest first-run failure for someone who just cloned this is
+        // "not logged in", so say that rather than a generic shrug.
+        const raw = e instanceof Error ? e.message : String(e);
+        const looksLikeAuth = /auth|login|credential|unauthor|api key|401/i.test(raw);
         controller.enqueue(
-          encoder.encode("\n\n[The interviewer hit an error. Try again.]"),
+          encoder.encode(
+            looksLikeAuth
+              ? "\n\n[Couldn't reach Claude. If you're using your own Claude subscription, run `claude login` in a terminal and try again.]"
+              : "\n\n[The interviewer hit an error. Try again.]",
+          ),
         );
       } finally {
         controller.close();
