@@ -24,6 +24,21 @@ export function activeBackend(): LlmBackend {
     : "agent-sdk";
 }
 
+// Dev-only escape hatch: lets `npm run dev` exercise the real interview loop on
+// the local Claude Code login when there's no API key, so the whole product can
+// be tested end-to-end before Console billing exists.
+//
+// DOUBLE-GATED on purpose. It needs the explicit opt-in var AND a non-production
+// build, so a deployed instance cannot serve paying customers off a personal
+// Max plan even if the var leaks into its environment. Production always
+// authenticates with ANTHROPIC_API_KEY. See the billing note in agent-sdk.ts.
+export function devOAuthAllowed(): boolean {
+  return (
+    process.env.NODE_ENV !== "production" &&
+    process.env.LLM_ALLOW_OAUTH_DEV === "1"
+  );
+}
+
 let cached: LlmProvider | null = null;
 
 export function getProvider(): LlmProvider {
@@ -31,11 +46,13 @@ export function getProvider(): LlmProvider {
   cached =
     activeBackend() === "anthropic-api"
       ? createAnthropicApiProvider()
-      : createAgentSdkProvider();
+      : createAgentSdkProvider({ allowOAuthLogin: devOAuthAllowed() });
   return cached;
 }
 
-// Both backends authenticate with a pay-as-you-go API key.
+// Configured = we have a credential the backend can actually use: a
+// pay-as-you-go API key (the only thing production accepts), or the dev-only
+// local login above.
 export function llmConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.ANTHROPIC_API_KEY) || devOAuthAllowed();
 }

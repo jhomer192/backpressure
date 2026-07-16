@@ -2,30 +2,50 @@
 // The SDK spawns a Claude Code subprocess; we run it as a plain, tool-less LLM
 // (no filesystem/agentic behavior) so it behaves like a single model call.
 //
-// BILLING: this is a commercial product, so it MUST bill a pay-as-you-go API
-// key, never Jack's Max/OAuth login. We guarantee that by stripping any OAuth
-// token from the subprocess environment — with no OAuth token present and
-// ANTHROPIC_API_KEY set, the SDK can only authenticate via the API key (Console
-// billing). See [[project_backpressure]].
+// ── BILLING ──────────────────────────────────────────────────────────────────
+// This is a commercial product. Serving paying customers through a personal
+// Max/Pro plan would be reselling it, so the PRODUCT RUNTIME must bill the
+// pay-as-you-go API key. That is the default here, and nothing under app/
+// overrides it.
+//
+// `allowOAuthLogin` is the single explicit exception, for LOCAL DEV TOOLING
+// only — the calibration harness, i.e. Jack tuning his own rubrics on his own
+// subscription. It's a constructor argument rather than an env var on purpose:
+// an env var can be set in production by accident, an argument can only be
+// passed by code you can grep for.
+//
+// Honest caveat: deleting CLAUDE_CODE_OAUTH_TOKEN is NOT airtight on a dev
+// machine, since the spawned Claude Code can also pick up a logged-in session
+// from ~/.claude. It IS sufficient on a deploy target (Vercel etc.), where no
+// login file exists and the API key is the only credential present.
+// ─────────────────────────────────────────────────────────────────────────────
 
 import { query, type Options } from "@anthropic-ai/claude-agent-sdk";
 import type { ChatInput, LlmProvider, LlmMessage, StructuredInput } from "./types";
 
-// Subprocess env with the Max/OAuth login scrubbed, so it can only authenticate
-// via ANTHROPIC_API_KEY (pay-as-you-go).
-function apiKeyOnlyEnv(): Record<string, string | undefined> {
+export type AgentSdkOptions = {
+  // Permit the subprocess to authenticate with a Claude Code OAuth/Max login.
+  // Dev tooling only — never pass this from a request path.
+  allowOAuthLogin?: boolean;
+};
+
+function subprocessEnv(allowOAuthLogin: boolean): Record<string, string | undefined> {
   const env = { ...process.env };
-  delete env.CLAUDE_CODE_OAUTH_TOKEN;
+  if (!allowOAuthLogin) delete env.CLAUDE_CODE_OAUTH_TOKEN;
   return env;
 }
 
-function baseOptions(model: string, system: string): Options {
+function baseOptions(
+  model: string,
+  system: string,
+  allowOAuthLogin: boolean,
+): Options {
   return {
     model,
     systemPrompt: system,
     allowedTools: [], // no tools — a plain LLM call, no file/agent actions
     permissionMode: "dontAsk", // never block on an interactive permission prompt
-    env: apiKeyOnlyEnv(), // strip OAuth token → forces API-key (Console) billing
+    env: subprocessEnv(allowOAuthLogin),
   };
 }
 
@@ -42,14 +62,19 @@ function messagesToPrompt(messages: LlmMessage[]): string {
   return `${transcript}\n\nReply as the interviewer to the candidate's latest message.`;
 }
 
-export function createAgentSdkProvider(): LlmProvider {
+export function createAgentSdkProvider(
+  { allowOAuthLogin = false }: AgentSdkOptions = {},
+): LlmProvider {
   return {
-    name: "agent-sdk",
+    name: allowOAuthLogin ? "agent-sdk (oauth-permitted)" : "agent-sdk",
 
     async *chat({ model, system, messages }: ChatInput) {
       const response = query({
         prompt: messagesToPrompt(messages),
-        options: { ...baseOptions(model, system), includePartialMessages: true },
+        options: {
+          ...baseOptions(model, system, allowOAuthLogin),
+          includePartialMessages: true,
+        },
       });
       for await (const message of response) {
         if (message.type === "stream_event") {
@@ -68,7 +93,7 @@ export function createAgentSdkProvider(): LlmProvider {
       const response = query({
         prompt,
         options: {
-          ...baseOptions(model, system),
+          ...baseOptions(model, system, allowOAuthLogin),
           outputFormat: { type: "json_schema", schema: tool.input_schema },
         },
       });
