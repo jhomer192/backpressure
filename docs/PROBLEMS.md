@@ -1,6 +1,6 @@
 # Problem roster
 
-Target: ~50 popular system design interview problems, each testing a distinct muscle.
+100 popular system design interview problems, each testing a distinct muscle.
 Authored as one file per problem in `lib/problems/`, following `_template.ts` — rubric
 criteria describe **properties**, not components, so a valid alternative design scores
 full marks.
@@ -70,3 +70,71 @@ full marks.
 - `stock-exchange` — matching engine, price-time priority, ultra-low latency, order book
 - `recommendation-system` — candidate gen + ranking, offline train / online serve, cold start
 - `search-engine` — inverted index, ranking, low-latency query serving (indexing focus)
+
+---
+
+# Expansion set (50 → 100)
+
+## Social & content
+- `reddit` — communities, vote-ranked feeds, nested comment trees at scale
+- `tiktok` — algorithmic "for you" feed (retrieve→rank funnel) + short-video delivery
+- `spotify` — adaptive-bitrate audio, playlists, offline/DRM, recommendations
+- `twitch-chat` — massive per-channel chat fanout for millions of viewers, moderation
+- `quora` — Q&A with reputation/anti-gaming, answer ranking, topic feeds, search
+- `whatsapp-e2e` — end-to-end encryption, prekey handshake, multi-device, server can't read
+- `stories-ephemeral` — 24h TTL with read-time expiry, celebrity fanout, view lists
+
+## Commerce & fintech
+- `auction-system` — real-time bids, ordering/consistency, snipe handling at close
+- `crypto-exchange` — matching engine + custody wallets + on/off-chain settlement finality
+- `fraud-detection` — real-time scoring, low-latency features, rules + ML, false-positive cost
+- `subscription-billing` — proration, plan changes, dunning/retries, idempotent invoicing
+- `inventory-management` — multi-warehouse stock, holds, oversell prevention, reconciliation
+- `shipping-tracking` — package event lifecycle, carrier integration, ETA, status fanout
+- `gift-card-system` — issue/redeem ledger, idempotent redemption, double-spend prevention
+
+## Platform & infrastructure
+- `api-gateway` — routing, auth, per-client rate limiting, aggregation, backend resiliency
+- `service-discovery` — registry, health/flapping, load-aware resolution, membership propagation
+- `distributed-tracing` — span collection, sampling under volume, trace assembly, query
+- `log-aggregation` — high-volume ingest, indexing, full-text search, retention/tiering
+- `feature-flags` — targeting, gradual rollout, microsecond serving-path eval, stable buckets
+- `ab-testing` — stable assignment, exposure logging, metric aggregation, significance/guardrails
+- `webhook-delivery` — at-least-once to customer endpoints, retries/backoff, ordering, signing
+- `pub-sub-system` — topic fanout, subscriptions, delivery semantics, slow-consumer isolation
+- `id-generator` — distributed unique IDs, rough time order, no coordination bottleneck, skew
+- `consensus-service` — leader election, locks, watches, linearizable reads, partition safety
+- `secrets-manager` — encrypted storage, rotation, fine-grained access control, audit
+
+## Data & ML
+- `data-warehouse` — columnar OLAP, partitioning, storage/compute separation, query engine
+- `etl-pipeline` — batch + stream DAGs, scheduling, backfills, idempotent reprocessing
+- `change-data-capture` — capture row changes, ordered exactly-once-ish delivery, schema evolution
+- `vector-search` — ANN over embeddings, index build, recall/latency tradeoff, updates
+- `content-moderation` — UGC classify + human-in-loop queues, appeals, latency vs accuracy
+- `spam-filter` — classification, rules + model, fast feedback loop, adversarial adaptation
+- `translation-service` — real-time translation, model serving, batching, phrase caching
+- `image-search` — reverse/visual search, embedding extraction, ANN, near-dup dedup
+
+## Security & identity
+- `captcha-service` — challenge gen + verification, bot resistance, accessibility, abuse tracking
+- `otp-service` — code gen, multi-channel delivery, verification, brute-force/replay resistance
+- `password-manager` — zero-knowledge vault, client-side crypto, sync, secure sharing
+- `dns-service` — authoritative + recursive, caching/TTLs, geo routing, flood resilience
+- `safe-browsing` — low-latency URL reputation, probabilistic prefilter, list freshness, privacy
+- `e-signature` — signing workflow, tamper-evident audit trail, multi-party order, identity
+
+## Realtime, media & location
+- `cloud-gaming` — cloud render + video stream + input, closed latency loop, GPU sessions
+- `screen-sharing` — realtime screen capture stream, presence, quality adaptation
+- `fleet-management` — vehicle telemetry ingest, live tracking, geofencing, dispatch, alerting
+- `flight-booking` — search over external inventory, seat holds, fare rules, no double-book
+- `weather-service` — sensor + model ingest, geospatial/temporal query, low-latency serving
+- `matchmaking` — skill/latency-based matching, queues, wait-time vs match-quality tradeoff
+- `multiplayer-game-server` — authoritative state, tick loop, input reconciliation, cheat resistance
+
+## Utility
+- `url-unfurl` — link previews, remote fetch, metadata extraction, SSRF defense, caching
+- `qr-code-service` — generation + scan analytics, dynamic (editable) codes, redirect + ingest
+- `backup-system` — incremental/dedup backups, scheduling, encryption, point-in-time restore
+- `job-board` — posting + search/matching, saved-query alerts, ranking, spam/quality filtering

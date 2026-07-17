@@ -76,6 +76,72 @@ import { emailService } from "./email-service";
 import { stockExchange } from "./stock-exchange";
 import { recommendationSystem } from "./recommendation-system";
 
+// --- Expansion set (50 → 100) ---
+
+// Social & content
+import { reddit } from "./reddit";
+import { tiktok } from "./tiktok";
+import { spotify } from "./spotify";
+import { twitchChat } from "./twitch-chat";
+import { quora } from "./quora";
+import { whatsappE2e } from "./whatsapp-e2e";
+import { storiesEphemeral } from "./stories-ephemeral";
+
+// Commerce & fintech
+import { auctionSystem } from "./auction-system";
+import { cryptoExchange } from "./crypto-exchange";
+import { fraudDetection } from "./fraud-detection";
+import { subscriptionBilling } from "./subscription-billing";
+import { inventoryManagement } from "./inventory-management";
+import { shippingTracking } from "./shipping-tracking";
+import { giftCardSystem } from "./gift-card-system";
+
+// Platform & infrastructure
+import { apiGateway } from "./api-gateway";
+import { serviceDiscovery } from "./service-discovery";
+import { distributedTracing } from "./distributed-tracing";
+import { logAggregation } from "./log-aggregation";
+import { featureFlags } from "./feature-flags";
+import { abTesting } from "./ab-testing";
+import { webhookDelivery } from "./webhook-delivery";
+import { pubSubSystem } from "./pub-sub-system";
+import { idGenerator } from "./id-generator";
+import { consensusService } from "./consensus-service";
+import { secretsManager } from "./secrets-manager";
+
+// Data & ML
+import { dataWarehouse } from "./data-warehouse";
+import { etlPipeline } from "./etl-pipeline";
+import { changeDataCapture } from "./change-data-capture";
+import { vectorSearch } from "./vector-search";
+import { contentModeration } from "./content-moderation";
+import { spamFilter } from "./spam-filter";
+import { translationService } from "./translation-service";
+import { imageSearch } from "./image-search";
+
+// Security & identity
+import { captchaService } from "./captcha-service";
+import { otpService } from "./otp-service";
+import { passwordManager } from "./password-manager";
+import { dnsService } from "./dns-service";
+import { safeBrowsing } from "./safe-browsing";
+import { eSignature } from "./e-signature";
+
+// Realtime, media & location
+import { cloudGaming } from "./cloud-gaming";
+import { screenSharing } from "./screen-sharing";
+import { fleetManagement } from "./fleet-management";
+import { flightBooking } from "./flight-booking";
+import { weatherService } from "./weather-service";
+import { matchmaking } from "./matchmaking";
+import { multiplayerGameServer } from "./multiplayer-game-server";
+
+// Utility
+import { urlUnfurl } from "./url-unfurl";
+import { qrCodeService } from "./qr-code-service";
+import { backupSystem } from "./backup-system";
+import { jobBoard } from "./job-board";
+
 export type { Problem, RubricDimension } from "./types";
 
 export const PROBLEMS: Problem[] = [
@@ -137,6 +203,63 @@ export const PROBLEMS: Problem[] = [
   emailService,
   stockExchange,
   recommendationSystem,
+  // Social & content
+  reddit,
+  tiktok,
+  spotify,
+  twitchChat,
+  quora,
+  whatsappE2e,
+  storiesEphemeral,
+  // Commerce & fintech
+  auctionSystem,
+  cryptoExchange,
+  fraudDetection,
+  subscriptionBilling,
+  inventoryManagement,
+  shippingTracking,
+  giftCardSystem,
+  // Platform & infrastructure
+  apiGateway,
+  serviceDiscovery,
+  distributedTracing,
+  logAggregation,
+  featureFlags,
+  abTesting,
+  webhookDelivery,
+  pubSubSystem,
+  idGenerator,
+  consensusService,
+  secretsManager,
+  // Data & ML
+  dataWarehouse,
+  etlPipeline,
+  changeDataCapture,
+  vectorSearch,
+  contentModeration,
+  spamFilter,
+  translationService,
+  imageSearch,
+  // Security & identity
+  captchaService,
+  otpService,
+  passwordManager,
+  dnsService,
+  safeBrowsing,
+  eSignature,
+  // Realtime, media & location
+  cloudGaming,
+  screenSharing,
+  fleetManagement,
+  flightBooking,
+  weatherService,
+  matchmaking,
+  multiplayerGameServer,
+  // Utility
+  urlUnfurl,
+  qrCodeService,
+  backupSystem,
+  jobBoard,
 ];
 
 export const getProblem = (id: string) => PROBLEMS.find((p) => p.id === id);
