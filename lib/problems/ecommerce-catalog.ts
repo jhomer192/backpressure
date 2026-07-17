@@ -45,7 +45,7 @@ export const ecommerceCatalog: Problem = {
       title: "Cart & write path",
       weight: 20,
       criteria:
-        "The cart is modeled as durable/session-held intent rather than a stock reservation, and the real price and availability are reconciled at checkout — an atomic stock decrement and price re-read — so display staleness never becomes an incorrect sale. A great answer is explicit that adding to cart doesn't hold inventory, and handles the checkout-time 'price changed / now out of stock' case gracefully.",
+        "The cart is modeled as durable/session-held intent rather than a stock reservation, and the real price and availability are reconciled at checkout — an atomic stock decrement and price re-read — so display staleness never becomes an incorrect sale. A great answer is explicit that adding to cart doesn't hold inventory, recognizes the checkout decrement as the one strongly-consistent write in an otherwise eventually-consistent system (the point where display consistency must become commit consistency), and handles the checkout-time 'price changed / now out of stock' case gracefully.",
     },
   ],
   seniorAdditions: [

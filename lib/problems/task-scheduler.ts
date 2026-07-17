@@ -24,14 +24,14 @@ export const taskScheduler: Problem = {
       title: "Due-job selection & dispatch at scale",
       weight: 25,
       criteria:
-        "Finding which jobs are due 'now' among tens of millions is an indexed/bucketed lookup, not a scan of all jobs — and the design stays near-time (seconds of skew) under the midnight cron burst rather than falling minutes behind. The candidate reasons about dispatcher polling interval vs. skew and about many dispatchers not stepping on each other.",
+        "Finding which jobs are due 'now' among tens of millions is an indexed/bucketed lookup, not a scan of all jobs — and the design stays near-time (seconds of skew) under the midnight cron burst rather than falling minutes behind. The candidate reasons about dispatcher polling interval vs. skew, and about how multiple dispatchers claim disjoint work atomically (a conditional/compare-and-set update, partitioning, or leasing) so no due job is run twice or silently dropped.",
     },
     {
       key: "execution-semantics",
       title: "Execution semantics & crash recovery",
       weight: 35,
       criteria:
-        "The at-least-once vs exactly-once choice is explicit and defended for side-effecting handlers: a job survives a worker dying mid-run (lease/visibility-timeout/heartbeat so it is re-claimed, not lost), and 'exactly-once' is honestly delivered as at-least-once plus idempotency the handler enforces — not asserted as free. Separates a great answer: acknowledges the unavoidable duplicate-execution window and how the handler is made safe against it.",
+        "The at-least-once vs exactly-once choice is explicit and defended for side-effecting handlers: a job survives a worker dying mid-run (e.g. a lease/visibility-timeout with heartbeats, so an abandoned job is re-claimed rather than lost), and 'exactly-once' is honestly delivered as at-least-once plus idempotency the handler enforces — not asserted as free. Separates a great answer: acknowledges the unavoidable duplicate-execution window and how the handler is made safe against it.",
     },
     {
       key: "recurring-correctness",

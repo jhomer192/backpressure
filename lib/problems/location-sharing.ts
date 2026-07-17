@@ -24,7 +24,7 @@ export const locationSharing: Problem = {
       title: "Real-time fanout & delivery",
       weight: 30,
       criteria:
-        "A delivery path that gets a moving user's updates to their watchers with low delay, and — critically — avoids delivering to people who aren't looking. Recognizes fanout should be scoped to active viewers/subscriptions (fan out on read/subscribe) rather than blindly pushing every move to every friend, and can reason about the connection/pub-sub layer that routes an update from one producer to its current consumers.",
+        "A delivery path that gets a moving user's updates to their watchers with low delay, and — critically — spends work only on watchers who are actually looking. The key property is that delivery is scoped to active viewers rather than blindly pushing every move to every friend — whether achieved by subscribe-time fanout, viewer-driven pull, or filtered push. Can reason concretely about how an update is routed from one producer to its current set of consumers and where that routing state lives.",
     },
     {
       key: "efficiency",

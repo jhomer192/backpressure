@@ -31,7 +31,7 @@ export const adClickAggregator: Problem = {
       title: "Windowing & aggregation",
       weight: 25,
       criteria:
-        "Counts are aggregated over well-defined time windows (tumbling/sliding) keyed by the ad, with pre-aggregation to cut cardinality before the sink, and the candidate distinguishes event-time from processing-time and can explain how a window closes and emits a result.",
+        "Counts are aggregated over well-defined time windows (tumbling/sliding) keyed by the ad, and the write volume hitting the serving store is bounded well below the raw event rate (by any mechanism — pre-aggregation / combiners collapsing many events into per-(ad, window) deltas before the sink). The candidate distinguishes event-time from processing-time and can explain concretely how a window closes and emits a result.",
     },
     {
       key: "exactly-once",

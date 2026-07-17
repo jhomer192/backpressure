@@ -45,7 +45,7 @@ export const rideSharing: Problem = {
       title: "Partitioning & reliability",
       weight: 20,
       criteria:
-        "The design scales geographically and survives failure: the index is partitioned by region so dense areas don't bottleneck the world, and there's handling for dropped pings, a driver going offline mid-trip, and stale locations.",
+        "The design scales geographically and survives failure: the index is partitioned by region so dense areas don't bottleneck the world, and there's explicit handling for dropped pings, a driver going offline mid-trip, and stale positions — a driver whose pings stop must age out (by any mechanism, e.g. a TTL on the position) so matching never offers a rider a driver who is no longer actually there.",
     },
   ],
   seniorAdditions: [

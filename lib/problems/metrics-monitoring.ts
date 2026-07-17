@@ -24,14 +24,14 @@ export const metricsMonitoring: Problem = {
       title: "Ingestion at write scale",
       weight: 25,
       criteria:
-        "The write path absorbs 100k+ samples/sec: samples are batched and the ingest tier is sharded by series identity so one series stays on one partition and time-ordered, with a story for backpressure when a burst outpaces storage. The candidate does real capacity math rather than assuming a single node can take the firehose.",
+        "The write path absorbs 100k+ samples/sec: samples are batched and ingestion is sharded so no single node takes the firehose, with a partitioning key that preserves whatever locality the storage model needs (keeping a series contiguous and time-ordered for a purpose-built TSDB, or batched columnar writes for an OLAP layout) and a story for backpressure when a burst outpaces storage. The candidate does real capacity math rather than assuming one node can swallow the stream.",
     },
     {
       key: "storage-cardinality",
       title: "Storage model & cardinality control",
       weight: 30,
       criteria:
-        "Storage exploits the shape of time-series (append-mostly, per-series, compressible) so billions of points/day is affordable, and labels are queryable via some index from label→series rather than a scan. Critically, the candidate identifies cardinality as the failure mode — an unbounded label creating millions of series — and bounds or rejects it. Separates a great answer: naming what actually explodes (the index/memory), not just 'store it in a DB'.",
+        "Storage exploits the shape of time-series (append-mostly, per-series, compressible) so billions of points/day is affordable, and label filtering is efficient — an inverted index from label→series, or a columnar layout with sparse indexes — rather than brute-forcing every series. Critically, the candidate identifies cardinality as the failure mode — an unbounded label creating millions of series — and bounds or rejects it. Separates a great answer: naming what actually explodes (the index/memory), not just 'store it in a DB'.",
     },
     {
       key: "rollups-retention",

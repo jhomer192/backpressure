@@ -31,7 +31,7 @@ export const hotelBooking: Problem = {
       title: "Overbooking prevention",
       weight: 25,
       criteria:
-        "Two guests booking overlapping ranges for the same room cannot both succeed: the claim across the entire requested range is atomic and all-or-nothing (by any mechanism — a transaction over the night rows, a range-exclusion constraint, or a CAS on the night set), never a partial claim. A great answer traces the concurrent interleaving and shows exactly where the second booking is rejected, and why no night ends up double-claimed.",
+        "Two guests booking overlapping ranges for the same room cannot both succeed: the claim across the entire requested range is atomic and all-or-nothing (by any mechanism — a transaction over the night rows, a range-exclusion constraint, or a CAS on the night set), never a partial claim. A great answer traces the concurrent interleaving and shows exactly where the second booking is rejected, and confronts the partial-claim failure mode head-on — a booking that grabs nights 10–12 but finds 13 already taken must roll back the whole range rather than leave a half-booked reservation stranding those nights.",
     },
     {
       key: "search",

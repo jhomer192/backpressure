@@ -24,7 +24,7 @@ export const flashSale: Problem = {
       title: "Admission control & load shedding",
       weight: 30,
       criteria:
-        "The million-request spike is collapsed before it reaches stateful services: a bounded number of attempts are admitted by some mechanism (queue, token drip, edge shedding) and everyone else gets a coherent 'in line / sold out' response rather than errors or a toppled backend — the candidate reasons about how far the spike is reduced.",
+        "The million-request spike is collapsed before it reaches stateful services: a bounded number of attempts are admitted by some mechanism (queue, token drip, edge shedding) and everyone else gets a coherent 'in line / sold out' response rather than errors or a toppled backend. A great answer quantifies the collapse — from ~1M req/s at the edge down to the single-digit-thousands/s the inventory reserve can actually serve — and is explicit that admission, not storage, is what makes the numbers survivable.",
     },
     {
       key: "oversell",

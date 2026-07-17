@@ -39,7 +39,7 @@ export const configService: Problem = {
       title: "Rollout consistency & targeting evaluation",
       weight: 25,
       criteria:
-        "The fleet lands on complete, atomically-applied versions so hosts are never stuck on a half-applied change, and targeting (percentage/region/attribute) is evaluated deterministically — a stable hash so the same user stays consistently in or out of a rollout rather than flickering. The candidate reasons about what 'consistent rollout' means across a distributed fleet that can't all flip in the exact same instant.",
+        "The fleet lands on complete, atomically-applied versions so hosts are never stuck on a half-applied change, and targeting (percentage/region/attribute) is evaluated deterministically — e.g. a stable hash of a user key — so the same user stays consistently in or out of a rollout rather than flickering. The candidate reasons about what 'consistent rollout' means across a distributed fleet that can't all flip in the exact same instant.",
     },
     {
       key: "safety-rollback",

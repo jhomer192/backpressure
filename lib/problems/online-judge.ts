@@ -45,7 +45,7 @@ export const onlineJudge: Problem = {
       title: "Grading correctness & feedback",
       weight: 20,
       criteria:
-        "Solutions are checked against hidden test cases with the right comparison semantics — exact match where appropriate, but a custom checker/validator where multiple outputs are correct (floating point, any-valid-answer problems) — and the pipeline returns an actionable verdict including which case failed. Test data is kept confidential from the sandbox's escape surface. Distinguished by short-circuiting on first failure, handling compile errors distinctly, and thinking about multi-language toolchains rather than assuming one runtime.",
+        "Solutions are checked against hidden test cases with the right comparison semantics — exact match with sane output normalization (trailing whitespace, line endings) where appropriate, and a custom checker/validator where multiple outputs are correct (floating-point tolerance, any-valid-answer problems) — and the pipeline returns an actionable verdict naming which case failed. Test data stays confidential even from a sandbox escape. Distinguished by short-circuiting on first failure, handling compile errors distinctly from runtime failures, and treating multi-language toolchains as first-class rather than assuming one runtime.",
     },
   ],
   seniorAdditions: [

@@ -38,7 +38,7 @@ export const videoConferencing: Problem = {
       title: "Signaling, connectivity & scaling",
       weight: 20,
       criteria:
-        "Separates the control plane (join/leave, negotiation, keys) from the media data plane, and handles the reality that most participants are behind NAT/firewalls so direct connectivity needs discovery and a relay fallback. Addresses scaling the media servers themselves — placing participants on nearby edges and relaying between regions to hold the latency budget — and bounding fan-out at large meetings by only distributing active speakers rather than every stream. Distinguished by geo/latency awareness, not just 'add more servers'.",
+        "Separates the control plane (join/leave, negotiation, keys) from the media data plane, and handles the reality that most participants are behind NAT/firewalls so direct connectivity needs address discovery and a relay fallback for peers that can't connect directly. Addresses scaling the media servers themselves — placing participants on nearby edges and relaying between regions to hold the latency budget — and bounding fan-out at large meetings by only distributing active speakers rather than every stream. A strong answer also treats the start of a scheduled meeting as a load event: hundreds of participants establishing connections and negotiating keys in the same few seconds stresses the signaling and relay tier, not the steady-state media path. Distinguished by geo/latency awareness, not just 'add more servers'.",
     },
     {
       key: "recording",

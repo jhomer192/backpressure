@@ -24,7 +24,7 @@ export const imageProcessingPipeline: Problem = {
       title: "Decoupling & durability",
       weight: 25,
       criteria:
-        "Ingest is decoupled from processing and returns before transforms run, and accepted work is durably recorded (source persisted, job enqueued) so nothing depends on a worker being alive at accept time. A great answer is explicit about the acknowledgement boundary — work is only marked consumed after outputs are committed — so an accepted upload is never silently dropped.",
+        "Ingest is decoupled from processing and returns before transforms run, and accepted work is durably recorded — the source bytes persisted and the job durably registered by any mechanism (a queue, a partitioned log, or a durable job table with a poller) — so nothing depends on a worker being alive at accept time. A great answer is explicit about the acknowledgement boundary — work is only marked consumed/done after outputs are committed, never before — so an accepted upload is never silently dropped even if the worker dies mid-transform.",
     },
     {
       key: "idempotency",

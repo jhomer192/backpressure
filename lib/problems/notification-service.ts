@@ -32,7 +32,7 @@ export const notificationService: Problem = {
       title: "Preferences & dedup correctness",
       weight: 25,
       criteria:
-        "Opt-outs/preferences are enforced as a hard correctness property — an opted-out user is never delivered to, even under retries — and duplicate submissions of the same logical notification collapse to at most one delivery per channel (e.g. via idempotency keys). The candidate treats both as correctness invariants, not best-effort.",
+        "Opt-outs/preferences are enforced as a hard correctness property — an opted-out user is never delivered to, even under retries — and duplicate submissions of the same logical notification collapse to at most one delivery per channel (e.g. via idempotency keys). The candidate treats both as correctness invariants, not best-effort, and recognizes the dedup record must outlive a worker crash/retry and be checked-then-marked atomically, or the 'at most once per channel' guarantee leaks under concurrency.",
     },
     {
       key: "pipeline-decoupling",

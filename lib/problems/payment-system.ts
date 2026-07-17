@@ -45,7 +45,7 @@ export const paymentSystem: Problem = {
       title: "Consistency choice & reconciliation",
       weight: 20,
       criteria:
-        "The candidate consciously trades availability for correctness (strong consistency/durability, refuse rather than mis-record) and has an ongoing reconciliation that compares local truth against the gateway/bank to detect and repair drift, rather than trusting that in-band writes never diverge. A great answer treats reconciliation as a routine correctness mechanism, not just an error path.",
+        "The candidate consciously trades availability for correctness (strong consistency/durability, refuse rather than mis-record) and has an ongoing reconciliation that compares local truth against the gateway/bank on a defined cadence to detect and repair drift within a bounded window, rather than trusting that in-band writes never diverge. A great answer treats reconciliation as a routine correctness mechanism run continuously — not just an error path — and names what happens when it finds a discrepancy (which side is authoritative and the compensating entry that repairs it).",
     },
   ],
   seniorAdditions: [

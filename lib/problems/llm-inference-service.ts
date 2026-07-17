@@ -31,7 +31,7 @@ export const llmInferenceService: Problem = {
       title: "Streaming request lifecycle",
       weight: 15,
       criteria:
-        "Tokens flow back incrementally over a long-lived connection instead of one response at the end, and the design accounts for what that costs: many simultaneous open connections, cancellation/disconnect freeing GPU work mid-generation, and backpressure when a client reads slower than the model generates. Distinguished by handling the abandoned-stream case rather than assuming every generation runs to completion.",
+        "Tokens flow back incrementally over a long-lived connection instead of one response at the end, and the design accounts for what that costs: many simultaneous open connections, cancellation/disconnect freeing GPU work mid-generation, and backpressure when a client reads slower than the model generates. A strong answer separates time-to-first-token (queue wait + prefill) from inter-token latency as distinct, separately-tuned SLOs, and handles the abandoned-stream case rather than assuming every generation runs to completion.",
     },
     {
       key: "admission-fairness",

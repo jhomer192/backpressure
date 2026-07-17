@@ -38,7 +38,7 @@ export const twitterSearch: Problem = {
       title: "Query & ranking",
       weight: 20,
       criteria:
-        "Results blend relevance and recency (not pure text match, not pure reverse-chron), the candidate scores per-shard and merges coherently, and hot/popular queries are shielded (e.g. caching). The candidate can name signals beyond keyword match and why recency must be weighted for this product.",
+        "Results blend relevance and recency (not pure text match, not pure reverse-chron), and the candidate reconciles per-shard top-k into a correct global order at the merge — shard-local scores have to be globally comparable, not just concatenated — while shielding hot/popular queries (e.g. caching). The candidate can name signals beyond keyword match and why recency must be weighted for this product.",
     },
     {
       key: "trending",

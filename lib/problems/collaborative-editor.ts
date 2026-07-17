@@ -24,14 +24,14 @@ export const collaborativeEditor: Problem = {
       title: "Conflict resolution & convergence correctness",
       weight: 35,
       criteria:
-        "The heart of the problem: concurrent edits merge to a single identical document on every client regardless of arrival order, via a principled scheme (OT or CRDT) — not ad-hoc last-writer-wins that silently loses characters. The candidate can explain why their approach converges (transformation against concurrent ops, or commutative op identities) and understands intention-preservation, not just 'the server picks an order'. Separates a great answer: naming the failure mode of the naive approach and how theirs avoids it.",
+        "The heart of the problem: concurrent edits merge to a single identical document on every client regardless of arrival order, via a principled convergence scheme — not ad-hoc last-writer-wins that silently loses characters. The mechanism is the candidate's to choose (e.g. operational transformation, CRDTs, or server-side total-ordering with rebase); what matters is they can explain why it converges (transforming against concurrent ops, commutative op identities, or a defended total order) and grasp intention-preservation, not just 'the server picks an order'. Separates a great answer: naming the failure mode of the naive approach and how theirs avoids it.",
     },
     {
       key: "realtime-session",
       title: "Real-time transport & session model",
       weight: 25,
       criteria:
-        "A persistent low-latency channel with a clear ownership/ordering model for a hot document (a coordinator that serializes and fans out ops), and clients apply local edits optimistically then reconcile with the authoritative order. Reconnection is handled by version/sequence so a client that dropped offline catches up on exactly the ops it missed without duplication or loss.",
+        "A persistent low-latency channel with a clear ordering/fan-out model for a hot document — commonly a coordinator that serializes and broadcasts ops, or op-identity ordering in a CRDT design — and clients apply their own edits optimistically then reconcile with the agreed order. Reconnection is handled by version/sequence so a client that dropped offline catches up on exactly the ops it missed, without duplication or loss.",
     },
     {
       key: "persistence-history",

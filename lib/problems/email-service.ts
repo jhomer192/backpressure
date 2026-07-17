@@ -24,28 +24,28 @@ export const emailService: Problem = {
       title: "Durable storage at scale",
       weight: 30,
       criteria:
-        "Mailboxes are durable and partitioned per user so one mailbox's reads stay local, large binary attachments are separated from message metadata (blob/object store) rather than inlined, and the design confronts the storage-dominated cost — dedup, tiering cold mail, or equivalent — instead of assuming one row per message in one hot table.",
+        "Mailboxes are durable and partitioned per user so one mailbox's reads stay local, and large binary attachments are stored apart from lightweight message metadata rather than inlined into a hot row — so listing an inbox doesn't drag megabytes of attachment bytes through the metadata path. The design confronts the fact that this system is storage-dominated (many GB × billions of mailboxes) with a concrete lever — content-hash deduplication of repeated bodies/attachments, tiering cold mail to cheaper media, or equivalent — instead of assuming one fat row per message in one growing table. A strong answer can size why storage, not compute, is the binding constraint.",
     },
     {
       key: "search",
       title: "Full-text search per mailbox",
       weight: 25,
       criteria:
-        "Search is served from an index scoped to the individual mailbox (not a scan and not one global index everyone shares), so query latency scales with one user's corpus; the candidate addresses index freshness — how soon a just-delivered message becomes findable — and why per-user partitioning is the right cut.",
+        "Full-text search is served from an index scoped to the individual mailbox — not a linear scan and not one global index shared across all users — so query latency scales with a single user's corpus and stays flat as the overall system grows to trillions of messages. The candidate addresses index freshness (how soon a just-delivered message becomes findable, and what the user sees in the gap) and can justify why per-user partitioning is the right cut here, in contrast to the global index a web search engine is forced into.",
     },
     {
       key: "ingestion",
       title: "Ingestion & delivery pipeline",
       weight: 25,
       criteria:
-        "Inbound delivery is decoupled through a durable buffer so bursts and downstream slowness don't lose mail, delivery is retryable and idempotent (a redelivered SMTP message doesn't duplicate), and outbound send is async so the user isn't blocked on flaky remote MTAs, backoff, or greylisting.",
+        "Inbound delivery is decoupled from acceptance through a durable buffer so a burst or a slow/failed downstream stage never drops accepted mail and delivery can be retried, and redelivery is idempotent — a sender that retries after a timeout doesn't create a duplicate message (keyed on message-id or similar). Outbound send is async so the user's send action doesn't block on flaky remote MTAs, greylisting, or backoff. A strong answer separates 'accepted for delivery' from 'delivered' and says exactly where each durability and dedup guarantee is enforced.",
     },
     {
       key: "spam-threading",
       title: "Spam filtering & threading",
       weight: 20,
       criteria:
-        "Spam/abuse classification happens in the delivery path before mail lands (with a path for false-positive recovery, e.g. a quarantine rather than silent drop), and threading reconstructs conversations from reply headers with a sensible fallback — the candidate treats both as first-class, not afterthoughts.",
+        "Spam/abuse classification runs in the delivery path before mail lands, and misclassification is recoverable — a quarantine or spam folder the user can rescue from, never a silent drop — so a false positive doesn't lose real mail. Threading reconstructs conversations from reply-chain headers with a sensible subject-plus-participant fallback for clients that omit them. A strong answer treats both as first-class parts of ingestion rather than afterthoughts and acknowledges the false-positive cost of filtering too aggressively.",
     },
   ],
   seniorAdditions: [

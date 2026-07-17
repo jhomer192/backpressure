@@ -31,7 +31,7 @@ export const cdn: Problem = {
       title: "Cache hierarchy & origin shielding",
       weight: 30,
       criteria:
-        "The design keeps customer origins nearly idle: misses at the many edges collapse through a smaller shielding tier rather than each PoP hitting origin directly, and a cold-object stampede becomes essentially one origin fetch via request coalescing/single-flight. A great answer reasons quantitatively about how many origin-facing nodes remain and why the tiering bounds origin load at the stated scale.",
+        "The design keeps customer origins nearly idle: misses at the many edges are aggregated so only a small number of origin-facing fetches remain — via a shielding/parent-cache tier, peering, or equivalent collapsing of the miss stream — rather than each PoP hitting origin directly, and a cold-object stampede becomes essentially one origin fetch via request coalescing/single-flight. A great answer reasons quantitatively about how many origin-facing nodes remain and why that aggregation bounds origin load at the stated scale even when hit ratio dips.",
     },
     {
       key: "invalidation-purge",

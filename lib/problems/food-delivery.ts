@@ -24,7 +24,7 @@ export const foodDelivery: Problem = {
       title: "Lifecycle orchestration across three parties",
       weight: 25,
       criteria:
-        "The order is driven through a state machine that survives any party failing or cancelling: explicit transitions and compensations (restaurant rejects, no courier, customer cancels, payment fails) so an order never strands in limbo, and the candidate reasons about who owns the source of truth for order state.",
+        "The order is driven through a state machine that survives any party failing or cancelling: explicit transitions and compensations (restaurant rejects, no courier, customer cancels, payment fails) so an order never strands in limbo, and the candidate reasons about who owns the source of truth for order state — with transitions made idempotent so a duplicated or retried callback from a party (a restaurant firing 'ready' twice, a courier's app retrying) advances the order once rather than corrupting its state.",
     },
     {
       key: "dispatch",

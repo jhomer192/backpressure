@@ -38,7 +38,7 @@ export const datingApp: Problem = {
       title: "Mutual-like detection & write path",
       weight: 20,
       criteria:
-        "A right-swipe triggers a bounded reciprocal-existence check that produces a match and notifies both sides, without scanning. The candidate can keep the swipe acknowledgment fast (e.g. doing match creation and notification off the critical path) and reasons about ordering/duplicate matches.",
+        "A right-swipe triggers a bounded reciprocal-existence check that produces a match and notifies both sides, without scanning. The candidate keeps the swipe acknowledgment fast (e.g. match creation and notification off the critical path) and handles the concurrent mutual-like race so two simultaneous right-swipes yield exactly one match row and one notification each — not zero, not two — via an ordering, unique key, or atomic check-and-set rather than a plain read-then-write.",
     },
     {
       key: "throughput-storage",

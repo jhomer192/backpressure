@@ -24,28 +24,28 @@ export const searchEngine: Problem = {
       title: "Index structure & sharding strategy",
       weight: 30,
       criteria:
-        "Builds an inverted index and picks a sharding cut deliberately — document-partitioned vs term-partitioned — with a real argument for the choice (posting-list locality, load balance, multi-term query cost, hot terms), rather than 'shard it' with no consideration of how the partition affects query fan-out and balance.",
+        "Builds a term→document inverted index and chooses the sharding cut deliberately — partitioning by document (each shard holds a full index over a slice of the corpus) versus by term (each shard owns whole terms' posting lists) — with a real argument grounded in posting-list locality, load balance, hot-term skew, and the cost of intersecting several terms' lists. A great answer explains why document-partitioning is the usual default (every query fans to all shards, but load stays even and posting lists stay local) and names the regime where term-partitioning could win despite its hot-list imbalance and cross-shard intersection cost. An adequate answer says 'shard the index' without reasoning about how the cut changes query fan-out, balance, and multi-term cost.",
     },
     {
       key: "query-serving",
       title: "Query serving & tail latency",
       weight: 25,
       criteria:
-        "Queries scatter-gather across shards and merge to a global top-K, and the candidate recognizes that with wide fan-out the query latency is governed by the slowest shard (tail) — mitigating it with replication, in-memory posting lists, caching, early termination, or hedged requests rather than assuming average-case timing.",
+        "A query scatter-gathers across shards — each returns its local top-K and a coordinator merges them to a global top-K — and the candidate recognizes that with wide fan-out the end-to-end latency is set by the slowest shard, so p99 is a tail-latency problem, not an average. A strong answer attacks the tail concretely: replicating shards and issuing hedged/backup requests, per-leaf deadlines, keeping posting lists in memory, caching the hot head of the query distribution, and early termination over ordered lists. Distinguished from an answer that reasons about average latency and assumes every shard answers on time.",
     },
     {
       key: "ranking",
       title: "Ranking & relevance",
       weight: 25,
       criteria:
-        "Ranking is multi-phase — cheap first-pass retrieval to a candidate set, then an expensive re-ranker over the survivors — combining query-dependent and query-independent (quality/authority/freshness) signals, so the heavy scoring never runs over the full match set. Relevance is more than term presence.",
+        "Ranking is multi-phase by cost: a cheap high-recall first pass over the posting lists narrows a match set that can be millions of documents down to a bounded candidate pool, then a heavier re-ranker orders only the survivors — so the expensive scoring never touches the full match set. The candidate combines query-dependent relevance with query-independent signals (document quality/authority, freshness) and treats 'contains the query terms' as merely the retrieval floor, not the ranking. A great answer can say roughly how many documents each phase touches and why that split is what keeps ranking inside the latency budget.",
     },
     {
       key: "freshness-scale",
       title: "Freshness & storage scale",
       weight: 20,
       criteria:
-        "New/updated documents become searchable without rebuilding the whole index (incremental/real-time index merged with the batch base), and the design confronts the storage scale — posting-list compression and memory residency driving machine count — rather than treating in-place mutation of a giant index as free.",
+        "New and updated documents become searchable without rebuilding the whole index — a small incremental/real-time index over recent docs is queried alongside the large batch-built base and merged in — because mutating a giant, largely immutable index in place is impractical. The design confronts the storage scale head-on: total postings across tens of billions of docs drive machine count, so posting-list compression and memory residency are what make in-budget serving possible. Distinguished from treating re-indexing and in-place updates of the base index as free.",
     },
   ],
   seniorAdditions: [

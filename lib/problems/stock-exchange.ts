@@ -38,14 +38,14 @@ export const stockExchange: Problem = {
       title: "Matching correctness & book structure",
       weight: 25,
       criteria:
-        "Price-time priority is matched correctly with a data structure giving fast best-bid/ask access and FIFO time priority within a price level, and order types (limit/market/cancel) and partial fills are handled coherently — not a naive scan of all orders per match.",
+        "The order book is a data structure tuned for the two hot operations — find best bid/ask and insert/cancel at a price level — with price levels held in a sorted or directly-indexed structure and a FIFO queue of resting orders at each level, giving fast best-price access while preserving time priority, rather than a scan over all orders per match. Limit, market, and cancel orders and partial fills are handled coherently (a partial fill leaves the remainder resting in its original time-priority position). A strong answer reasons about the cost of these operations at millions of orders/sec, not just their correctness.",
     },
     {
       key: "fairness-ops",
       title: "Fairness & failover",
       weight: 15,
       criteria:
-        "Fairness is grounded in a single well-defined arrival order (one sequencer / total order) plus strict FIFO, closing queue-jumping; and failover to a standby preserves the exact sequence and book state (deterministic replay of the same log) rather than losing or reordering events.",
+        "Fairness rests on a single well-defined arrival order — one sequencer stamping the total order — combined with strict price-time FIFO, which is what actually closes queue-jumping: fairness is a consequence of the sequenced single-writer design, not a bolted-on policy. Failover to a standby preserves the exact sequence and reconstructs identical book state by deterministically replaying the same log, rather than sharing mutable state or risking lost/reordered events. A strong answer ties fairness and recoverability to the same root — the one true sequence — and can show how it lets you prove after the fact who was filled first.",
     },
   ],
   seniorAdditions: [

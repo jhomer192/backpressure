@@ -24,7 +24,7 @@ export const slack: Problem = {
       title: "Fanout & real-time delivery",
       weight: 30,
       criteria:
-        "Real-time distribution scales with who's actually connected, not raw channel membership — a 100k-member channel doesn't cost 100k writes per message. Ordering within a channel/thread is well-defined (e.g. a per-channel sequence), delivery reaches a user's multiple devices consistently, and the candidate reasons about the connection/session tier separately from message rate.",
+        "Real-time distribution scales with who's actually connected, not raw channel membership — a 100k-member channel with 5k online costs on the order of 5k socket writes, not 100k. Ordering within a channel/thread is well-defined (e.g. a monotonic per-channel sequence), delivery reaches a user's multiple devices consistently, and a reconnecting or offline member catches up by pulling everything after its last-seen sequence rather than replaying the live push. The candidate sizes the connection/session tier by concurrent sockets, separately from message rate.",
     },
     {
       key: "unread-state",

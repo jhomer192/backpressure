@@ -38,7 +38,7 @@ export const ticketmaster: Problem = {
       title: "Admission control & fairness",
       weight: 30,
       criteria:
-        "The 100k-person stampede is shielded from the inventory core: arrivals are admitted into the buy flow at a sustainable rate so the hot data isn't hammered by the full crowd at once, and ordering is fair (roughly by arrival) rather than won by luck of routing or by bots. A great answer explains how the waiting room both bounds backend contention and delivers fairness, and what the 99k who won't get seats experience.",
+        "The 100k-person stampede is shielded from the inventory core: arrivals are admitted into the buy flow at a sustainable rate so the hot data isn't hammered by the full crowd at once, and ordering is fair (roughly by arrival) rather than won by luck of routing or by bots. A great answer explains how the waiting room both bounds backend contention and delivers fairness, keeps admission (approximate, best-effort, allowed to be slightly lossy) a separate guarantee from the exact one-seat-one-buyer claim behind it — so a hiccup in the waiting room can never cause a double-sale — and describes what the 99k who won't get seats actually experience.",
     },
     {
       key: "hot-partition",

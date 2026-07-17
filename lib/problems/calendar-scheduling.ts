@@ -24,28 +24,28 @@ export const calendarScheduling: Problem = {
       title: "Recurrence & timezone modeling",
       weight: 30,
       criteria:
-        "Recurring events are stored as a rule plus exceptions and expanded on read, not materialized into rows — and the candidate can explain edit-one-vs-edit-all-future and infinite/long series. Timezones are handled by storing a zone identity (not a raw offset) and re-resolving across DST, so a 9am-local recurring meeting stays at 9am local across a transition.",
+        "Recurring events are stored as a rule (pattern plus until/count) alongside a small set of exception/override records and expanded on read within the queried window — never materialized into one row per occurrence — and the candidate can explain edit-this-one vs edit-all-following and how an unbounded or decades-long series stays cheap. Timezones are stored as a zone identity (a named IANA zone), not a fixed UTC offset, and re-resolved per occurrence, so a 9am-local recurring meeting stays at 9am local across a DST transition and correctly handles the skipped or duplicated wall-clock hour. A weak answer materializes instances or bakes in an offset and silently drifts an hour after a clock change.",
     },
     {
       key: "booking-concurrency",
       title: "Conflict-free booking under concurrency",
       weight: 30,
       criteria:
-        "Booking the last open slot is atomic against concurrent attempts by some serialization mechanism (conditional write, unique constraint, hold/lock, or single-writer per host) so exactly one attempt can win — and the candidate recognizes that check-availability-then-write races and can say what the loser experiences.",
+        "Booking the last open slot is atomic against concurrent attempts through an actual serialization mechanism — a conditional/compare-and-set write, a uniqueness constraint on host+slot, a short-lived hold, or a single-writer-per-host partition — so exactly one racer wins and the candidate can state precisely what the loser experiences (told to pick again) rather than a silent overwrite. The tell of a strong answer is naming why the naive read-availability-then-insert path races and where the race window sits; a weak answer checks availability and inserts as two separate steps and calls it done.",
     },
     {
       key: "availability",
       title: "Availability computation & read path",
       weight: 20,
       criteria:
-        "Free/busy is computed by merging overlapping busy intervals across a user's calendars over a bounded window, treats availability as the hot read path (cache/precompute with invalidation on write given the read-heavy skew), and avoids scanning a user's entire event history to answer one lookup.",
+        "Free/busy is computed by merging overlapping busy intervals across a user's calendars over a bounded window, treated as the hot read path — cached or precomputed with invalidation on write, since availability reads vastly outnumber bookings — and never answered by scanning a user's entire event history. A strong answer keeps recurrence expansion bounded (a horizon or windowed materialization) so a decades-old series doesn't make one lookup expensive, and can extend the interval merge to find a common open slot across many attendees without doing N independent full scans.",
     },
     {
       key: "invites-scale",
       title: "Invites/RSVP & scale",
       weight: 20,
       criteria:
-        "Invite fan-out and notifications are off the booking critical path (async), RSVP state (including a decline freeing the slot) is modeled coherently across both sides of an event, and storage is partitioned so a single user's calendar reads stay local at the stated scale.",
+        "Invite fan-out and notifications are off the booking critical path (async) so the booking write stays fast, RSVP state is modeled as one source of truth across both sides of an event — so a decline actually frees the slot and an update/cancellation propagates rather than the organizer's and invitee's copies diverging — and storage is partitioned by owner so a single user's calendar reads stay local at the stated scale. Idempotency on the booking/invite path (a retried request doesn't create two events or two invites) marks a strong answer.",
     },
   ],
   seniorAdditions: [

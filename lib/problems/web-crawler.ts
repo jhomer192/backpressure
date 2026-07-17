@@ -45,7 +45,7 @@ export const webCrawler: Problem = {
       title: "Freshness & re-crawl policy",
       weight: 20,
       criteria:
-        "Re-crawling is driven by how often a page actually changes rather than a single global interval, so high-churn pages are refreshed often and stable ones rarely — trading freshness against wasted fetches and finite politeness budget. A strong answer estimates change rate from observed history (and uses conditional-GET/last-modified signals to avoid re-downloading unchanged bytes), and reasons about how re-crawl competes with new-URL discovery for the same limited per-host request budget.",
+        "Re-crawling is driven by how often a page actually changes rather than a single global interval, so high-churn pages are refreshed often and stable ones rarely — trading freshness against wasted fetches and finite politeness budget. A strong answer estimates change rate from observed history (and uses conditional-GET / last-modified / ETag signals to avoid re-downloading unchanged bytes), acknowledges that many servers report unreliable or missing last-modified so change detection may fall back to comparing a content fingerprint, and reasons about how re-crawl competes with new-URL discovery for the same limited per-host request budget.",
     },
   ],
   seniorAdditions: [

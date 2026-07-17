@@ -38,7 +38,7 @@ export const distributedLock: Problem = {
       title: "Leases, TTL & liveness",
       weight: 20,
       criteria:
-        "A crashed or partitioned holder cannot wedge the lock forever: locks are time-bounded leases with renewal/heartbeat, and expiry reclaims them. Reasons about the trade in choosing the TTL — too short risks losing the lock during a normal hiccup, too long delays recovery from a real crash — and treats this as a liveness knob distinct from the safety guarantee.",
+        "A crashed or partitioned holder cannot wedge the lock forever: locks are time-bounded leases with renewal/heartbeat, and expiry reclaims them. Reasons about the trade in choosing the TTL — too short risks losing the lock during a normal hiccup, too long delays recovery from a real crash — and treats this as a liveness knob distinct from the safety guarantee. Recognizes that a holder whose renewal fails must assume it has already lost the lock and stop touching the resource, rather than racing to finish.",
     },
     {
       key: "failure-reasoning",

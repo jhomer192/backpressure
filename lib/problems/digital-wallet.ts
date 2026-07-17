@@ -17,7 +17,7 @@ export const digitalWallet: Problem = {
   scale:
     "Hundreds of millions of accounts; peak thousands of transfers/sec; a few very hot accounts (e.g. a popular merchant) receiving thousands of credits/sec.",
   referenceArchitecture:
-    "Money is modeled as an append-only, immutable double-entry ledger: every transfer writes matching debit and credit entries in a single atomic transaction, so the sum of all entries is always zero and money is never created or destroyed. A balance is the sum of an account's entries, materialized as a running balance updated in the same transaction (or a periodic snapshot + delta) for read performance. A transfer A→B must be atomic and isolated: within one shard, a DB transaction with proper isolation (serializable, or row locks taken in a consistent order to avoid deadlock) does it; across shards it needs a saga or two-phase commit with a pending/hold state and compensation. Idempotency is enforced with a client-supplied idempotency key stored uniquely, so a retry returns the original result rather than re-applying the transfer. Hot accounts (a busy merchant) are the contention problem — serialize credits through a per-account queue, or split the balance into summed sub-buckets, to avoid a single-row lock bottleneck. Capacity: hundreds of millions of accounts shard by account_id; the ledger is the source of truth and continuous reconciliation jobs re-sum entries to detect drift. The real difficulty is atomicity + isolation + idempotency, not raw throughput. Equally valid: an event-sourced ledger with a balance projection, or a single-writer-per-account model (actor/partitioned log) that removes locking entirely.",
+    "Money is modeled as an append-only, immutable double-entry ledger: every transfer writes matching debit and credit entries in a single atomic transaction, so the sum of all entries is always zero and money is never created or destroyed — a bare mutable balance counter is rejected because a lost or double-applied increment leaves nothing to reconcile against afterward. A balance is the sum of an account's entries, materialized as a running balance updated in the same transaction (or a periodic snapshot + delta replay) for read performance, but the entries — not the materialized number — remain the source of truth. A transfer A→B must be atomic and isolated: within one shard a DB transaction with proper isolation (serializable, or row locks taken in a globally consistent order to avoid deadlock) does it; across shards there is no single transaction, so it needs a saga or two-phase commit with an explicit pending/hold state and compensation — while in flight the money is neither fully in A nor B but pinned in a hold, and the resolution path must drive every in-flight transfer to exactly one terminal state (committed or fully reversed), never leaving it stranded. Idempotency is enforced with a client-supplied idempotency key stored uniquely and committed in the same transaction as the ledger entries, so a retry after an unknown outcome finds the already-committed result and returns it rather than re-applying the transfer. Hot accounts (a busy merchant taking thousands of credits/sec) are the contention problem: a single balance row updated serially becomes a lock bottleneck, so credits are either serialized through a per-account queue / single-writer or the balance is split into N summed sub-buckets re-aggregated on read — trading a hot lock for a slightly costlier balance read. Capacity: hundreds of millions of accounts shard by account_id, and peak thousands of transfers/sec is modest — the difficulty is atomicity + isolation + idempotency + auditability, not raw throughput. Continuous reconciliation jobs re-sum entries and check invariants (system-wide entries sum to zero, no balance derivable two ways) to prove no drift in production. Equally valid: an event-sourced ledger with a balance projection, or a single-writer-per-account model (actor / partitioned log) that removes locking entirely by construction.",
   rubric: [
     {
       key: "ledger",
@@ -38,22 +38,22 @@ export const digitalWallet: Problem = {
       title: "Idempotency & retries",
       weight: 20,
       criteria:
-        "Duplicate or retried requests never move money twice: a stable request identity by any mechanism makes the operation idempotent, and the candidate reasons about the ambiguous 'did it commit?' case where a client retries after an unknown outcome.",
+        "Duplicate or retried requests never move money twice: a stable request identity (by any mechanism) makes the operation idempotent, with the dedup record committed atomically alongside the ledger effect so a crash can't apply the transfer while losing the marker (or vice versa). The candidate reasons about the ambiguous 'did it commit?' case — a client retrying after an unknown outcome — and states what the second caller is returned: the original result, not a second transfer.",
     },
     {
       key: "scale-hot",
       title: "Scale, hot accounts & reconciliation",
       weight: 20,
       criteria:
-        "The design holds at hundreds of millions of accounts and a few very hot ones: partitioning by account, a concrete plan for the hot-credit contention hotspot, and ongoing reconciliation/audit that proves the books balance in production.",
+        "The design holds at hundreds of millions of accounts and a few very hot ones: partitioning by account, and a concrete plan for the hot-credit hotspot that names why a single account's balance row serializes writes (lock contention) and how the fix removes it (per-account single-writer / queue, or summed sub-buckets) — with the read-side cost of that fix acknowledged. Ongoing reconciliation/audit re-derives balances from the ledger to prove the books balance in production, treated as a routine control rather than an incident-only tool.",
     },
   ],
   seniorAdditions: [
-    "Distinct pending/authorized vs. settled states (holds) rather than a single balance number",
-    "Money stored as integer minor units (no floats), with currency and precision handled explicitly",
-    "An immutable audit trail sufficient for disputes and compliance",
-    "Reversals and chargebacks as compensating entries, never edits or deletes of history",
-    "Read-your-writes on the balance immediately after a transfer completes",
+    "Distinct available vs. pending/held balances — an authorization places a hold that reserves funds before settlement, so a balance is more than one number and a transfer can't spend money already committed elsewhere",
+    "Money as integer minor units, never floats, with currency and precision explicit, and a stated rule for rounding when a transfer is split into fees or sub-amounts so the split still sums exactly",
+    "Reversals, refunds, and chargebacks modeled as new compensating entries that net out the original, never as edits or deletes — history stays immutable so audit and dispute resolution can replay exactly what happened",
+    "Read-your-writes on the balance right after a transfer commits, so a user who just sent money doesn't briefly see the stale amount — and awareness of the tension this creates with a lagging balance projection",
+    "Reconciliation and audit as first-class controls rather than error paths: a routine job that re-derives every balance from the entries and alarms on any invariant violation, giving a provable 'the books balance' at any moment",
   ],
   followUps: [
     "A transfer's DB write commits but the client times out and retries — what stops a double charge?",

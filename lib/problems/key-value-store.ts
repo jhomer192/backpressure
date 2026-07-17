@@ -24,7 +24,7 @@ export const keyValueStore: Problem = {
       title: "Tunable consistency & the CAP choice",
       weight: 30,
       criteria:
-        "Makes consistency a deliberate, tunable property rather than assuming strong consistency: reasons about read/write quorums (how many replicas must respond) and the overlap condition that trades latency and availability against how fresh a read is. Names the CAP position taken — staying available under partition at the cost of immediate consistency — and can defend why that fits 'writes must never be rejected'.",
+        "Makes consistency a deliberate, tunable property rather than assuming strong consistency: reasons about read/write quorums (how many replicas must respond) and the overlap condition that trades latency and availability against how fresh a read is, and can trace a concrete setting to its concrete outcome (e.g. W=1 accepts a write one replica has seen, so a subsequent R=1 read may miss it). Names the CAP position taken — staying available under partition at the cost of immediate consistency — and can defend why that fits 'writes must never be rejected'.",
     },
     {
       key: "conflict-resolution",

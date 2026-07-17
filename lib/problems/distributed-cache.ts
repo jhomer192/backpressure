@@ -38,7 +38,7 @@ export const distributedCache: Problem = {
       title: "Replication & availability under failure",
       weight: 20,
       criteria:
-        "A node death does not lose a whole shard or stall clients: shards are replicated, a failed primary is handled by promotion or rerouting, and the candidate owns the consistency cost of their replication choice (e.g. async replicas can serve slightly stale data). Distinguishes 'cache miss, refill from origin' from 'data loss' and reasons about the thundering-herd on origin when a node's worth of cache vanishes.",
+        "A node death does not blackhole a shard or stall clients: each shard's contents survive one node's loss (redundant copies, or fast rebuild from origin), and failover — promotion, rerouting, or re-replication — keeps requests flowing. The candidate owns the consistency cost of their choice (e.g. asynchronously-updated copies can serve slightly stale data) and distinguishes 'cache miss, refill from origin' from 'data loss'. Reasons about the thundering-herd on the origin when a node's worth of cache vanishes at once.",
     },
     {
       key: "eviction",

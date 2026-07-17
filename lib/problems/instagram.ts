@@ -45,7 +45,7 @@ export const instagram: Problem = {
       title: "Global delivery",
       weight: 20,
       criteria:
-        "Reads are served edge-first so origin storage sees mostly cache misses, the correct rendition is chosen per client/context, and the design keeps the CDN hit rate high to bound origin egress globally. The candidate connects delivery latency and cost to cache behavior rather than assuming the origin can serve read scale.",
+        "Reads are served edge-first so origin storage sees mostly cache misses, and the right rendition for a request is resolved deterministically — a stable (photo_id, size) → object-key mapping driven by the request context (device pixel density, viewport, network, format support) — rather than resized on the origin per view. The candidate ties p99 latency and origin egress cost to cache hit rate for both viral-hot and long-tail photos, instead of assuming the origin can absorb read scale.",
     },
   ],
   seniorAdditions: [
@@ -54,6 +54,7 @@ export const instagram: Problem = {
     "Content-safety/moderation and malware scanning inserted into the async pipeline before a photo goes public",
     "Immutable, versioned URLs so an edited or re-cropped photo invalidates cleanly at the edge instead of serving stale bytes",
     "Multi-region replication with read-locality, and graceful degradation to a lower rendition when the ideal one isn't ready",
+    "Access control for private-account media — short-lived signed/tokenized rendition URLs so a follower-only photo can't be hotlinked past its audience, without destroying edge cacheability",
   ],
   followUps: [
     "A user on a subway uploads a 12MB photo and the connection drops at 70%. What happens?",

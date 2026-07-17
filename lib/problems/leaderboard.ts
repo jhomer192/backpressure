@@ -31,7 +31,7 @@ export const leaderboard: Problem = {
       title: "Sharding & scaling the ranking",
       weight: 25,
       criteria:
-        "Acknowledges that 100M ranked members don't fit or perform on one node and shards the ordered state, then shows that both queries still work across shards: top-k as a merge of per-shard top-k, and a global rank as an aggregation of per-shard counts (or via a shared coarse histogram). A strong answer reasons about the cost of the cross-shard fan-out for rank and how to bound it, distinguishing someone who's thought through distributed ranking from someone who assumes a single magic sorted set.",
+        "Acknowledges that 100M ranked members don't fit or perform on one node and shards the ordered state, then shows that both queries still work across shards: top-k as a merge of per-shard top-k, and a global rank as an aggregation of per-shard counts (or via a shared coarse histogram). A strong answer reasons about the cost of the cross-shard fan-out for rank and how to bound it — the fan-out for an exact rank scales with the shard count, not with the 100M population, which is the whole point — distinguishing someone who's thought through distributed ranking from someone who assumes a single magic sorted set.",
     },
     {
       key: "update-path",

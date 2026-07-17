@@ -31,7 +31,7 @@ export const liveStreaming: Problem = {
       title: "Massive fan-out & cache efficiency",
       weight: 35,
       criteria:
-        "Millions of viewers of one stream are served without per-viewer origin work — the same content is cached/replicated so a huge audience collapses into few origin reads, via a tiered/hierarchical distribution fabric. Strong answers quantify the egress problem and explain why this is a caching-and-replication problem rather than a bigger-origin problem.",
+        "Millions of viewers of one stream are served without per-viewer origin work — the same content is cached, replicated, or relayed so a huge audience collapses into a handful of origin reads, by whatever topology the chosen protocol allows (an edge-cache hierarchy for segmented delivery, a relay/mesh tree for real-time). Strong answers quantify the egress problem — bitrate ladder × 10M viewers is the real number — and explain why this is fundamentally a caching/replication problem that a bigger origin cannot solve, because the bottleneck is fan-out reads, not origin compute.",
     },
     {
       key: "ingest-transcode",

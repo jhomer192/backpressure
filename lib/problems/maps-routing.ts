@@ -45,7 +45,7 @@ export const mapsRouting: Problem = {
       title: "Serving, scale, and rerouting",
       weight: 15,
       criteria:
-        "A workable serving story for high query volume: stateless workers holding the prepared graph in memory, replicated/sharded by geography, behind a balancer, with the weight-refresh pipeline pushing updates out of band. Handles alternates and off-route rerouting as bounded re-queries rather than full recomputes, and reasons about the memory footprint of the prepared graph.",
+        "A workable serving story for high query volume: the large prepared structure is kept query-ready in memory close to the compute, its footprint is reasoned about and drives how the fleet is replicated or partitioned, and refreshed weights are applied without disrupting in-flight queries or evicting the graph. Handles alternates and off-route rerouting as bounded re-queries rather than full recomputes.",
     },
   ],
   seniorAdditions: [

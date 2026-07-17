@@ -45,7 +45,7 @@ export const dropbox: Problem = {
       title: "Conflict resolution & consistency",
       weight: 25,
       criteria:
-        "Concurrent edits from two devices are detected (via version/base comparison) and resolved without silently discarding either version — e.g. preserving both — and the model for when the system is 'consistent' is stated. The candidate can defend their resolution policy against the alternative and name what a user actually experiences.",
+        "Concurrent edits from two devices are detected (via version/base comparison) and resolved without silently discarding either version — e.g. preserving both — and the model for when the system is 'consistent' is stated. The candidate can defend their resolution policy against the alternative, state the convergence guarantee (all devices eventually reach the same file tree and no acknowledged version becomes unreachable), and name what a user actually experiences — e.g. a visible 'conflicted copy' rather than a silent overwrite.",
     },
   ],
   seniorAdditions: [

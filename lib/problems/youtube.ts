@@ -31,14 +31,14 @@ export const youtube: Problem = {
       title: "Storage, CDN & adaptive delivery",
       weight: 30,
       criteria:
-        "Playback is served from an edge/CDN tier over a durable origin so the vast majority of read traffic never touches origin, and delivery is segmented so the client can adapt bitrate to bandwidth. Great answers connect the read skew and global audience to cache hit rate, tiered hot/cold storage, and why buffering is a client-adaptivity problem, not a bigger-server problem.",
+        "Playback is served from an edge/CDN tier over a durable origin so the vast majority of read traffic never touches origin, and delivery is segmented so the client — reading a manifest and choosing which rendition's next segment to pull — adapts bitrate to measured bandwidth. Great answers put the bitrate decision on the client, connect read skew and global audience to cache hit rate and tiered hot/cold storage, and frame buffering as a client-adaptivity problem, not a bigger-server problem.",
     },
     {
       key: "view-counting",
       title: "View counting at scale",
       weight: 20,
       criteria:
-        "View increments are off the playback critical path — aggregated asynchronously from an event stream with dedup/validation — rather than a synchronous per-play write to a hot row. The candidate acknowledges the consistency tradeoff (approximate/eventually-consistent counts) and how they'd prevent trivial inflation.",
+        "View increments are off the playback critical path — aggregated asynchronously from an event stream rather than a synchronous per-play write to a hot row — with a concrete validity rule (a play counts only after N seconds watched, deduped per viewer/session) so the count means something. The candidate acknowledges the consistency tradeoff (approximate/eventually-consistent counts, especially for a viral video's hot counter) and names how they'd blunt trivial inflation.",
     },
     {
       key: "metadata-read",

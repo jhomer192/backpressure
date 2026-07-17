@@ -38,7 +38,7 @@ export const pastebin: Problem = {
       title: "Read path & serving",
       weight: 25,
       criteria:
-        "Reads exploit the heavy read skew and paste immutability — cache/edge serving so popular pastes avoid the blob store and DB — and the design is size-aware in how it delivers large blobs. Strong answers note that immutability makes caching cheap and reason about the hit rate the skew implies.",
+        "Reads exploit the heavy read skew and paste immutability — cache/edge serving so popular pastes avoid the blob store and DB — and the design is size-aware in how it delivers large blobs, streaming or range-serving them to the client rather than buffering a whole 10MB body per request. Strong answers note that because a paste never changes, cached copies need no invalidation (only expiry/delete), reason concretely about the hit rate the skew implies, and say where the long tail of cold pastes is served from.",
     },
     {
       key: "write-limits",

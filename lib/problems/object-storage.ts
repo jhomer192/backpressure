@@ -38,7 +38,7 @@ export const objectStorage: Problem = {
       title: "Consistency model",
       weight: 20,
       criteria:
-        "The candidate states a precise consistency model (e.g. read-after-write for new objects) and explains the mechanism that achieves it — typically a single authoritative commit point that flips visibility — rather than hand-waving 'it's consistent.' Great answers distinguish new-object writes from overwrites/deletes and say where eventual consistency remains.",
+        "The candidate states a precise consistency model (e.g. read-after-write for new objects) and explains the mechanism that achieves it — typically a single authoritative commit point that flips visibility — rather than hand-waving 'it's consistent.' Great answers distinguish new-object writes from overwrites/deletes, say where eventual consistency remains, and address what two clients concurrently writing the same key are guaranteed (last-writer-wins by commit order, not a torn or blended object).",
     },
     {
       key: "multipart-datapath",

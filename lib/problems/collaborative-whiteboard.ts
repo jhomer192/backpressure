@@ -24,7 +24,7 @@ export const collaborativeWhiteboard: Problem = {
       title: "Object-model conflict resolution",
       weight: 30,
       criteria:
-        "The candidate models the board as independent objects and resolves conflicts at the object/property granularity — so edits to different objects never contend, and concurrent edits to one object merge sensibly (per-field LWW with logical clocks, or a per-object CRDT) rather than locking or last-writer-wins over the whole board. Separates a great answer: recognizing this is fundamentally different from linear-text merging because objects are independent, and reasoning about the genuinely concurrent same-object case.",
+        "The candidate models the board as independent objects and resolves conflicts at the object/property granularity — so edits to different objects never contend, and concurrent edits to one object merge sensibly (e.g. per-field LWW with logical clocks, or a per-object CRDT) rather than locking or last-writer-wins over the whole board. Separates a great answer: recognizing this is fundamentally different from linear-text merging because objects are independent, and reasoning about the genuinely concurrent same-object case.",
     },
     {
       key: "large-board-sync",
@@ -45,7 +45,7 @@ export const collaborativeWhiteboard: Problem = {
       title: "Persistence & per-board scaling",
       weight: 20,
       criteria:
-        "The board is durable as a scene snapshot plus mutation log (supporting history/undo), and loading reads only the needed region rather than replaying everything. The candidate has a coherent fan-out story for hundreds of users on one board — an ownership/coordinator model that serializes a board's mutations and doesn't collapse under the connection and broadcast load.",
+        "The board is durable as a scene snapshot plus mutation log (supporting history/undo), and loading reads only the needed region rather than replaying everything. The candidate has a coherent fan-out story for hundreds of users on one board — an ownership/fan-out model — a coordinator that serializes a board's mutations, or object-identity ordering in a CRDT design — that doesn't collapse under the connection and broadcast load.",
     },
   ],
   seniorAdditions: [

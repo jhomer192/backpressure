@@ -45,7 +45,7 @@ export const proximityService: Problem = {
       title: "Freshness & data model",
       weight: 20,
       criteria:
-        "Place data and the derived geo-index are kept coherent as businesses change: the index is treated as a rebuilt/updated derived structure, and the candidate reasons about acceptable staleness given rare writes versus the need for near-real-time filters like 'open now'.",
+        "Place data and its spatial index stay coherent as businesses change, by whatever mechanism — a separately-rebuilt derived index, incremental index updates, or a store with a native spatial index — so the candidate is not penalized for keeping the index inline. Reasons about acceptable staleness given rare writes, and separates the slow-changing base data from fast-moving signals (like 'open now' or temporary closures) that can't tolerate the same lag.",
     },
   ],
   seniorAdditions: [

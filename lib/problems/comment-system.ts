@@ -45,7 +45,7 @@ export const commentSystem: Problem = {
       title: "In-thread ranking",
       weight: 20,
       criteria:
-        "Ranking within a thread is served from precomputed/maintained scores so 'top comments' is an indexed read rather than a sort over the tree, and re-ranking is decoupled from the write path. The candidate accepts eventual/approximate ranking and can justify the scoring inputs.",
+        "Ranking within a thread is served from precomputed/maintained scores so 'top comments' is an indexed read rather than a sort over the tree, and re-ranking runs off the write path — a single vote does not trigger a synchronous re-sort of the page. The candidate accepts eventual/approximate ranking, justifies the scoring inputs (votes, recency, author/engagement signals), and recognizes that scores shifting under a mid-page reader is a stability problem to address, not ignore.",
     },
   ],
   seniorAdditions: [

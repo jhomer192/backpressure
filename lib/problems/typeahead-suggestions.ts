@@ -45,7 +45,7 @@ export const typeaheadSuggestions: Problem = {
       title: "Freshness of trending terms",
       weight: 25,
       criteria:
-        "Newly popular terms surface without a full rebuild — a fast or incremental path (streaming window, trending overlay, or bounded per-prefix update) updates hot prefixes between full snapshots. The candidate names the tension between refresh cost and freshness and picks a coherent point on it.",
+        "Newly popular terms surface without a full rebuild — a fast or incremental path (streaming window, trending overlay, or bounded per-prefix update) updates hot prefixes between full snapshots. The candidate names the tension between refresh cost and freshness and picks a coherent point on it, and recognizes that one surging query bumps the top-k of every one of its prefixes, so the update path must bound that fan-up rather than recompute the corpus.",
     },
   ],
   seniorAdditions: [

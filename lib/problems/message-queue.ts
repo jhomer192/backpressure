@@ -31,7 +31,7 @@ export const messageQueue: Problem = {
       title: "Durable log & replication",
       weight: 25,
       criteria:
-        "Persists messages as a durable append-only log and makes an acknowledged write survive broker loss via replication to more than one node before acking — with an explicit stance on the ack/quorum point and the durability-vs-latency trade it implies. Distinguishes 'written and acked' from 'might be lost', and handles leader failure without losing acknowledged data.",
+        "Persists messages durably and ordered (an append-only commit log is the natural fit given per-partition offsets) and makes an acknowledged write survive broker loss by replicating to more than one node before acking — with an explicit stance on the ack/quorum point and the durability-vs-latency trade it implies. Distinguishes 'written and acked' from 'might be lost', and handles the loss of the node coordinating a partition without losing acknowledged data.",
     },
     {
       key: "consumers-offsets",

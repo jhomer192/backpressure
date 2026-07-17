@@ -31,7 +31,7 @@ export const recommendationSystem: Problem = {
       title: "Staged candidate generation → ranking",
       weight: 25,
       criteria:
-        "The catalog is narrowed in stages — a cheap high-recall retrieval step (e.g. ANN over embeddings, or other candidate sources) followed by an expensive high-precision ranking step over only the survivors — and the candidate can justify why one-pass scoring of the whole catalog can't meet the latency budget.",
+        "The catalog is narrowed in stages — a cheap, high-recall retrieval step that reduces hundreds of millions of items to a few hundred or thousand candidates (e.g. approximate-nearest-neighbor over learned embeddings, plus complementary sources like recent/popular/followed), followed by an expensive, high-precision ranking model applied only to those survivors — and the candidate can justify with rough numbers why single-pass scoring of the whole catalog can't fit the tens-of-ms budget. A strong answer notes that retrieval optimizes recall while ranking optimizes precision, and that a good item missed at retrieval can never be recovered by ranking.",
     },
     {
       key: "feature-consistency",
@@ -45,7 +45,7 @@ export const recommendationSystem: Problem = {
       title: "Offline/online split & serving latency",
       weight: 20,
       criteria:
-        "Heavy learning (embeddings, ranking model) happens offline/periodically and is deployed as precomputed artifacts the request path reads, so serving never trains; the online budget is respected (ANN retrieval + ranking-model cost × candidate count fits tens of ms), with a model-update/deploy path that doesn't stall serving.",
+        "Heavy learning — embeddings and the ranking model — happens offline/periodically and is deployed as precomputed artifacts (an embedding index, a versioned model) that the request path only reads, so serving never trains. The online budget is respected explicitly: fast approximate retrieval plus ranking-model cost × candidate count fits the tens-of-ms envelope, and the model/index update path swaps in new artifacts without stalling live serving. A strong answer can point to the knob it would turn when the budget tightens — candidate count, model size, retrieval breadth — and name the quality it trades away.",
     },
   ],
   seniorAdditions: [

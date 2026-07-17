@@ -24,7 +24,7 @@ export const distributedCounter: Problem = {
       title: "Absorbing write scale without contention",
       weight: 35,
       criteria:
-        "The candidate recognizes a single row/key can't take millions of increments/sec and spreads one logical count across many independent shards and/or buffers+aggregates writes so increments don't each hit durable storage synchronously. The design has no single point that every increment must serialize through. Separates a great answer: quantifying the write-amplification reduction, not just saying 'shard it'.",
+        "The candidate recognizes a single row/key can't take millions of increments/sec and spreads one logical count across many independent shards and/or buffers-and-aggregates writes so increments don't each hit durable storage synchronously. The design has no single point every increment must serialize through. A great answer quantifies the write-amplification reduction — naming the shard count and/or the flush window / batch size that turns millions of raw increments into a manageable rate of aggregated durable writes — rather than just saying 'shard it.'",
     },
     {
       key: "accuracy-contract",
