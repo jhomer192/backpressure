@@ -142,6 +142,16 @@ import { qrCodeService } from "./qr-code-service";
 import { backupSystem } from "./backup-system";
 import { jobBoard } from "./job-board";
 
+// AI/ML platform
+import { ragPipeline } from "./rag-pipeline";
+import { mlTrainingPlatform } from "./ml-training-platform";
+import { featureStore } from "./feature-store";
+import { modelEvalPlatform } from "./model-eval-platform";
+import { trainingDataPipeline } from "./training-data-pipeline";
+import { annotationPlatform } from "./annotation-platform";
+import { apiUsageMetering } from "./api-usage-metering";
+import { agentOrchestration } from "./agent-orchestration";
+
 export type { Problem, RubricDimension } from "./types";
 
 export const PROBLEMS: Problem[] = [
@@ -260,6 +270,15 @@ export const PROBLEMS: Problem[] = [
   qrCodeService,
   backupSystem,
   jobBoard,
+  // AI/ML platform
+  ragPipeline,
+  mlTrainingPlatform,
+  featureStore,
+  modelEvalPlatform,
+  trainingDataPipeline,
+  annotationPlatform,
+  apiUsageMetering,
+  agentOrchestration,
 ];
 
 export const getProblem = (id: string) => PROBLEMS.find((p) => p.id === id);

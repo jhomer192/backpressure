@@ -1,6 +1,6 @@
 # Problem roster
 
-100 popular system design interview problems, each testing a distinct muscle.
+108 popular system design interview problems, each testing a distinct muscle.
 Authored as one file per problem in `lib/problems/`, following `_template.ts` — rubric
 criteria describe **properties**, not components, so a valid alternative design scores
 full marks.
@@ -138,3 +138,16 @@ full marks.
 - `qr-code-service` — generation + scan analytics, dynamic (editable) codes, redirect + ingest
 - `backup-system` — incremental/dedup backups, scheduling, encryption, point-in-time restore
 - `job-board` — posting + search/matching, saved-query alerts, ranking, spam/quality filtering
+
+## AI/ML platform
+The ML-systems questions increasingly asked at AI labs (Anthropic/OpenAI-style loops).
+These build on `llm-inference-service` (serving), `vector-search` (ANN index), and
+`recommendation-system` (offline/online split) as components rather than re-deriving them.
+- `rag-pipeline` — retrieval-augmented Q&A: chunk/embed/retrieve/rerank, grounding + citations, refusal, freshness, eval
+- `ml-training-platform` — GPU-cluster scheduler: gang scheduling, checkpoint-vs-wasted-work, data-loader starvation, fair-share preemption
+- `feature-store` — offline/online parity (training-serving skew), point-in-time correctness, low-latency online reads
+- `model-eval-platform` — eval suites + LLM-as-judge reliability, reproducibility/provenance, regression-vs-noise gating
+- `training-data-pipeline` — web-scale curation: near-dup dedup, quality filtering, eval decontamination, tokenize/shard
+- `annotation-platform` — human labeling/RLHF: rater quality (agreement, gold sets), consensus/adjudication, routing
+- `api-usage-metering` — per-token metering: idempotent/lossless events, spend-cap freshness vs accurate billing, reconciliation
+- `agent-orchestration` — LLM agent runner: durable resumable multi-step loop, idempotent sandboxed tools, loop/cost caps
