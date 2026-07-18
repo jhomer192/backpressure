@@ -21,7 +21,15 @@ export type Verdict = {
 };
 
 // JSON Schema for the forced tool call. Kept in sync with Verdict above.
-export const VERDICT_TOOL: ToolSpec = {
+//
+// The `dimensions` array is bounded to EXACTLY the rubric's dimension count
+// (min == max == dimensionCount) so the schema — which the Agent SDK enforces
+// via outputFormat: json_schema — structurally guarantees one verdict row per
+// rubric dimension. Prose alone doesn't hold: on a weak/vacant design the grader
+// otherwise stochastically collapses everything into one "didn't address it"
+// dimension or splits into extras, and the UI renders these 1:1 with the rubric.
+export function verdictTool(dimensionCount: number): ToolSpec {
+  return {
   name: "submit_verdict",
   description:
     "Submit the final graded verdict for the candidate's system design.",
@@ -42,7 +50,9 @@ export const VERDICT_TOOL: ToolSpec = {
       },
       dimensions: {
         type: "array",
-        description: "One entry per rubric dimension, in rubric order.",
+        minItems: dimensionCount,
+        maxItems: dimensionCount,
+        description: `Exactly ${dimensionCount} entries — one per rubric dimension, in rubric order. Score an ignored dimension near zero; never omit, merge, or add one.`,
         items: {
           type: "object",
           properties: {
@@ -83,4 +93,5 @@ export const VERDICT_TOOL: ToolSpec = {
       "seniorNextSteps",
     ],
   },
-};
+  };
+}

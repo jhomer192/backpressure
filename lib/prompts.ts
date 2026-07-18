@@ -81,6 +81,7 @@ export function buildInterviewerSystem(problem: Problem): string {
 // through the submit_verdict tool (forced), so this prompt just sets standards.
 export function buildReviewSystem(problem: Problem): string {
   const senior = problem.seniorAdditions.map((s) => `- ${s}`).join("\n");
+  const dimCount = problem.rubric.length;
   return [
     `You are a staff engineer grading a system design interview. You are fair but hold a real senior-level bar. You grade the DESIGN and the candidate's REASONING from the transcript, not their wording.`,
     ``,
@@ -97,6 +98,7 @@ export function buildReviewSystem(problem: Problem): string {
     `- If a candidate consciously trades away something the reference kept, and says why, that is senior behavior — credit it.`,
     ``,
     `GRADING INSTRUCTIONS:`,
+    `- Emit exactly one dimension entry for EVERY rubric dimension above — all ${dimCount} of them, in rubric order. If the design ignores a dimension entirely, still score it (near zero) and say what's missing; never merge, drop, or collapse dimensions, even for a weak or generic design.`,
     `- Score each rubric dimension 0-100 on whether the design achieves that dimension's property. Weight them by the percentages given to get the overall score.`,
     `- The diagram's box labels are free-form and self-named; interpret them generously (synonyms count) but do not invent components that aren't there.`,
     `- "would_pass" means: would this clear a real senior-level interview loop? Roughly, overall >= 70 with no critically broken dimension.`,

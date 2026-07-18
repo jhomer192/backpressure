@@ -2,7 +2,7 @@ import { getProvider, llmConfigured, notConfiguredMessage, MODELS } from "@/lib/
 import { type Graph } from "@/lib/graph";
 import { buildReviewSystem, buildSubmission } from "@/lib/prompts";
 import { getProblem } from "@/lib/problems";
-import { VERDICT_TOOL, type Verdict } from "@/lib/verdict";
+import { verdictTool, type Verdict } from "@/lib/verdict";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       model: MODELS.review,
       system: buildReviewSystem(problem),
       prompt: submission,
-      tool: VERDICT_TOOL,
+      tool: verdictTool(problem.rubric.length),
       maxTokens: 1500,
     });
     return Response.json({ verdict });

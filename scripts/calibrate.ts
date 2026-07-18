@@ -19,7 +19,7 @@ import { MODELS } from "../lib/llm";
 import { createAgentSdkProvider } from "../lib/llm/agent-sdk";
 import { buildReviewSystem, buildSubmission } from "../lib/prompts";
 import { getProblem, PROBLEMS } from "../lib/problems";
-import { VERDICT_TOOL, type Verdict } from "../lib/verdict";
+import { verdictTool, type Verdict } from "../lib/verdict";
 import { CALIBRATION_SETS, getCalibrationSet } from "../lib/calibration";
 import type { GoldenCase } from "../lib/calibration/types";
 
@@ -45,7 +45,7 @@ async function runCase(problemId: string, golden: GoldenCase): Promise<Outcome> 
       model: MODELS.review,
       system: buildReviewSystem(problem),
       prompt: buildSubmission(golden.graph, golden.transcript),
-      tool: VERDICT_TOOL,
+      tool: verdictTool(problem.rubric.length),
       maxTokens: 1500,
     });
     return {

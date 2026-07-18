@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "check-content": "tsx scripts/check-content.ts",
-    "calibrate": "tsx scripts/calibrate.ts"
+    "calibrate": "tsx scripts/calibrate.ts",
+    "smoke": "tsx scripts/smoke-all.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.209",
