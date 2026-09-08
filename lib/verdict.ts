@@ -83,15 +83,71 @@ export function verdictTool(dimensionCount: number): ToolSpec {
         description: "What a senior would add on top of a passing answer.",
       },
     },
-    required: [
-      "overall",
-      "wouldPass",
-      "summary",
-      "dimensions",
-      "strengths",
-      "gaps",
-      "seniorNextSteps",
-    ],
+    // The three list fields are requested in the prompt but not schema-required:
+    // the grader reliably emits the scores yet sometimes drops one list, and a
+    // schema rejection there throws away an otherwise complete verdict.
+    required: ["overall", "wouldPass", "summary", "dimensions"],
   },
+  };
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((s): s is string => typeof s === "string")
+    : [];
+}
+
+const LEAK_RE = /<\/(\w+)>\s*<parameter name="(\w+)">([\s\S]*)$/;
+
+// The grader occasionally emits its tool call in a text format that the SDK
+// mis-splits, so a string field ends up holding `</field>\n<parameter
+// name="next">...` with the next field's value. Cut the leak off the string and
+// recover the swallowed field when it isn't otherwise present.
+function repairLeakedFields(v: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...v };
+  for (const [key, value] of Object.entries(v)) {
+    if (typeof value !== "string") continue;
+    const m = LEAK_RE.exec(value);
+    if (!m) continue;
+    out[key] = value.slice(0, m.index).trim();
+    const [, , leakedKey, leakedBody] = m;
+    if (out[leakedKey] == null) {
+      try {
+        out[leakedKey] = JSON.parse(leakedBody.replace(/<\/parameter>[\s\S]*$/, ""));
+      } catch {
+        // leave the field absent; normalizeVerdict fills list defaults
+      }
+    }
+  }
+  return out;
+}
+
+// Coerce raw grader output into a Verdict, filling absent list fields.
+// Throws if the scored core is missing or the dimension count is wrong.
+export function normalizeVerdict(raw: unknown, dimensionCount: number): Verdict {
+  const v = repairLeakedFields(
+    (raw ?? {}) as Record<string, unknown>,
+  ) as Partial<Record<keyof Verdict, unknown>>;
+  const dimensions = Array.isArray(v.dimensions)
+    ? (v.dimensions as DimensionScore[])
+    : [];
+  if (
+    typeof v.overall !== "number" ||
+    typeof v.wouldPass !== "boolean" ||
+    typeof v.summary !== "string" ||
+    dimensions.length !== dimensionCount
+  ) {
+    throw new Error(
+      `Verdict missing scored core (dimensions=${dimensions.length}/${dimensionCount}).`,
+    );
+  }
+  return {
+    overall: v.overall,
+    wouldPass: v.wouldPass,
+    summary: v.summary,
+    dimensions,
+    strengths: stringList(v.strengths),
+    gaps: stringList(v.gaps),
+    seniorNextSteps: stringList(v.seniorNextSteps),
   };
 }

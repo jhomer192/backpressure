@@ -2,7 +2,7 @@ import { getProvider, llmConfigured, notConfiguredMessage, MODELS } from "@/lib/
 import { type Graph } from "@/lib/graph";
 import { buildReviewSystem, buildSubmission } from "@/lib/prompts";
 import { getProblem } from "@/lib/problems";
-import { verdictTool, type Verdict } from "@/lib/verdict";
+import { normalizeVerdict, verdictTool } from "@/lib/verdict";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,19 +36,29 @@ export async function POST(req: Request) {
     body.messages ?? [],
   );
 
-  try {
-    const verdict = await getProvider().structured<Verdict>({
-      model: MODELS.review,
-      system: buildReviewSystem(problem),
-      prompt: submission,
-      tool: verdictTool(problem.rubric.length),
-      maxTokens: 1500,
-    });
-    return Response.json({ verdict });
-  } catch {
-    return Response.json(
-      { error: "Grading hit an error. Try again." },
-      { status: 502 },
+  const grade = async () =>
+    normalizeVerdict(
+      await getProvider().structured<unknown>({
+        model: MODELS.review,
+        system: buildReviewSystem(problem),
+        prompt: submission,
+        tool: verdictTool(problem.rubric.length),
+        maxTokens: 1500,
+      }),
+      problem.rubric.length,
     );
+
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return Response.json({ verdict: await grade() });
+    } catch (err) {
+      lastError = err;
+    }
   }
+  console.error("[api/review] grading failed:", lastError);
+  return Response.json(
+    { error: "Grading hit an error. Try again." },
+    { status: 502 },
+  );
 }

@@ -98,6 +98,9 @@ export function createAgentSdkProvider(
         },
       });
       for await (const message of response) {
+        if (message.type === "result" && message.subtype !== "success") {
+          throw new Error(`Agent SDK result: ${message.subtype}`);
+        }
         if (message.type === "result" && message.subtype === "success") {
           if (message.structured_output != null) {
             return message.structured_output as T;
