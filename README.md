@@ -2,7 +2,7 @@
 
 Free, open-source system design interview practice that runs on your own machine. Pick one of 108 problems, draw the architecture on a canvas, and an AI interviewer reads the diagram and questions it. When you're done it grades the design against a written rubric and tells you whether it would pass.
 
-It runs against your existing Claude Code login. There is no account to create and no API key to paste. Your diagram and your token stay on your laptop.
+It runs against your existing Claude Code login. There is no account to create and no API key to paste. Your login token stays on your machine; the diagram and your answers go to Claude, the same as any other Claude Code session.
 
 ![The Backpressure workspace: the URL shortener prompt on the left, a nine-box architecture diagram on the canvas, and the interviewer questioning the design on the right](docs/workspace.webp)
 
@@ -114,3 +114,5 @@ Next.js 16, React 19, TypeScript, Tailwind v4, and `@xyflow/react` for the canva
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+
+A project by [Jack Homer](https://jackhomer.com/).
