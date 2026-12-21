@@ -44,6 +44,7 @@ function baseOptions(
     model,
     systemPrompt: system,
     allowedTools: [], // no tools — a plain LLM call, no file/agent actions
+    settingSources: [], // load no user/project/local settings (hooks, plugins, CLAUDE.md, settings env)
     permissionMode: "dontAsk", // never block on an interactive permission prompt
     env: subprocessEnv(allowOAuthLogin),
   };
